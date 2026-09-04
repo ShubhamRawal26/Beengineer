@@ -1,12 +1,51 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Beengineer</title>
-    <link rel="stylesheet" href="style.css">
-  </head>
-  <body>
-    <div><h1>Comming Soon</h1></div>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BEngineer — The Academic OS for Engineers</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Space Grotesk', sans-serif; }
+  </style>
+</head>
+<body class="bg-neutral-950 text-neutral-100 min-h-screen flex flex-col justify-between items-center px-4 py-8 relative overflow-hidden">
+  
+  <!-- Glow Effect -->
+  <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-96 h-96 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+  <!-- Top Badge -->
+  <header class="z-10">
+    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-neutral-800 bg-neutral-900/60 backdrop-blur-md text-xs text-cyan-400 font-medium tracking-wide">
+      <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+      Engineers' Day Special Edition
+    </div>
+  </header>
+
+  <!-- Main Hero Card -->
+  <main class="z-10 text-center max-w-xl flex flex-col items-center">
+    <h1 class="text-5xl sm:text-6xl font-bold tracking-tight bg-gradient-to-b from-white via-neutral-200 to-neutral-500 bg-clip-text text-transparent">
+      BEngineer<span class="text-cyan-400">.me</span>
+    </h1>
+    
+    <p class="mt-4 text-base sm:text-lg text-neutral-400 leading-relaxed max-w-md">
+      The precision academic engine designed to eliminate Backlogs. Curated syllabus, exam-ready frameworks, and focused intelligence.
+    </p>
+
+    <!-- Launch Pill -->
+    <div class="mt-8 px-5 py-2.5 rounded-xl border border-neutral-800 bg-neutral-900/80 backdrop-blur-md text-neutral-300 text-sm font-semibold flex items-center gap-3 shadow-2xl">
+      <span class="text-neutral-500 font-mono">STATUS:</span>
+      <span class="text-white">Launching 15 September 2026</span>
+    </div>
+  </main>
+
+  <!-- Footer Tagline -->
+  <footer class="z-10 text-xs text-neutral-500 tracking-wider uppercase font-mono">
+    Learn more • Build more • BEngineer
+  </footer>
+
+</body>
 </html>
