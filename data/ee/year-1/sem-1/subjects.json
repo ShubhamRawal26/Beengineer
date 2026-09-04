@@ -1,0 +1,36 @@
+[
+  {
+    "id": "ee101",
+    "code": "EE-101",
+    "name": "Basic Electrical Engineering",
+    "branch": "EE",
+    "year": 1,
+    "semester": 1,
+    "credits": 4,
+    "totalModules": 14,
+    "color": "primary",
+    "description": "DC Circuit analysis, Thevenin/Norton theorems, AC fundamentals, Single phase transformers, and DC machine principles.",
+    "icon": "bolt",
+    "units": [
+      {
+        "id": 1,
+        "unitNum": "01",
+        "name": "DC Circuit Analysis & Network Theorems",
+        "description": "Mesh analysis, Nodal analysis, Superposition, Thevenin, Norton, and Maximum Power Transfer theorems.",
+        "chaptersCount": 6,
+        "marksWeightage": "16 Marks",
+        "chapters": [
+          {
+            "id": 1,
+            "code": "CH-01",
+            "title": "Network Theorems & Mesh Analysis",
+            "duration": "18 min read",
+            "weightage": "8 Marks",
+            "summary": "KVL, KCL, Thevenin equivalent resistance/voltage calculation, and Norton dual circuits.",
+            "topics": ["KVL and KCL Mechanics", "Thevenins Theorem Step-by-Step", "Nortons Theorem", "Maximum Power Transfer Theorem"]
+          }
+        ]
+      }
+    ]
+  }
+]

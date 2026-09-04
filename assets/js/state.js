@@ -1,22 +1,25 @@
 /**
- * Beengineer — State Management Module
- * Manages user profile, onboarding state, topic progress, bookmarks, theme, language, and local persistence.
+ * Beengineer — State Management & User LocalStorage System
+ * Manages user profile, onboarding state, academic tracks, topic progress, bookmarks, theme, language, and persistence.
  */
 
-const STORAGE_KEY = 'beengineer_state_v1';
+const APP_STORAGE_KEY = 'beengineer_state_v1';
+const USER_STORAGE_KEY = 'bengineer_user';
+
+const DEFAULT_USER = {
+  name: 'Shubham',
+  fullName: 'Shubham Rawal',
+  branch: 'CSE',
+  branchName: 'Computer Science & Engineering',
+  year: 1,
+  semester: 1,
+  university: 'Technical University',
+  targetCgpa: 9.5
+};
 
 const DEFAULT_STATE = {
-  user: {
-    name: 'Shubham',
-    fullName: 'Shubham Rawal',
-    branch: 'CSE',
-    branchName: 'Computer Science & Engineering',
-    year: 1,
-    semester: 1,
-    university: 'Technical University',
-    targetCgpa: 9.5
-  },
-  onboarded: true,
+  user: { ...DEFAULT_USER },
+  onboarded: false,
   isNewUserState: false,
   completedTopics: ['cs101_u1_c1', 'cs101_u1_c2'],
   bookmarkedTopics: ['cs101_u1_c3'],
@@ -53,26 +56,132 @@ const DEFAULT_STATE = {
 
 class StateManager {
   constructor() {
-    this.state = this.loadState();
+    this.userStorageKey = USER_STORAGE_KEY;
+    this.appStorageKey = APP_STORAGE_KEY;
     this.listeners = [];
+    this.state = this.loadState();
     this.initSystemThemeListener();
   }
 
-  loadState() {
+  /**
+   * Get parsed user profile object from 'bengineer_user'
+   * @returns {{ name: string, branch: string, year: string, sem: string, onboardedAt: string } | null}
+   */
+  getUser() {
     try {
-      const stored = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(this.userStorageKey);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && parsed.name && parsed.branch) {
+        return parsed;
+      }
+    } catch (e) {
+      console.warn('Could not read user profile from localStorage:', e);
+    }
+    return null;
+  }
+
+  /**
+   * Save user profile according to standard schema to 'bengineer_user'
+   * @param {{ name: string, branch: string, year: string|number, sem: string|number, onboardedAt?: string }} userData
+   * @returns {Object} Saved user payload
+   */
+  saveUser(userData) {
+    if (!userData) return null;
+
+    const rawBranch = (userData.branch || 'cse').toString().toLowerCase();
+    let rawYear = (userData.year !== undefined ? userData.year : '1').toString().toLowerCase();
+    if (!rawYear.startsWith('year-')) {
+      rawYear = `year-${rawYear.replace(/\D/g, '') || '1'}`;
+    }
+
+    let rawSem = (userData.sem !== undefined ? userData.sem : (userData.semester !== undefined ? userData.semester : '1')).toString().toLowerCase();
+    if (!rawSem.startsWith('sem-')) {
+      rawSem = `sem-${rawSem.replace(/\D/g, '') || '1'}`;
+    }
+
+    const payload = {
+      name: (userData.name || 'Engineer').trim(),
+      branch: rawBranch,
+      year: rawYear,
+      sem: rawSem,
+      onboardedAt: userData.onboardedAt || new Date().toISOString()
+    };
+
+    try {
+      localStorage.setItem(this.userStorageKey, JSON.stringify(payload));
+    } catch (e) {
+      console.warn('Could not persist bengineer_user to localStorage:', e);
+    }
+
+    const yearNum = parseInt(rawYear.replace('year-', ''), 10) || 1;
+    const semNum = parseInt(rawSem.replace('sem-', ''), 10) || 1;
+    const branchUpper = rawBranch.toUpperCase();
+
+    this.state.onboarded = true;
+    this.state.isNewUserState = false;
+    this.state.user = {
+      ...this.state.user,
+      name: payload.name,
+      fullName: payload.name,
+      branch: branchUpper,
+      year: yearNum,
+      semester: semNum
+    };
+
+    this.saveState();
+    return payload;
+  }
+
+  /**
+   * Clear user profile and reset onboarding state
+   */
+  clearUser() {
+    try {
+      localStorage.removeItem(this.userStorageKey);
+    } catch (e) {
+      console.warn('Could not remove bengineer_user from localStorage:', e);
+    }
+    this.state.onboarded = false;
+    this.state.isNewUserState = true;
+    this.saveState();
+  }
+
+  loadState() {
+    let baseState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    try {
+      const stored = localStorage.getItem(this.appStorageKey);
       if (stored) {
-        return { ...DEFAULT_STATE, ...JSON.parse(stored) };
+        baseState = { ...baseState, ...JSON.parse(stored) };
       }
     } catch (e) {
       console.warn('Could not read state from localStorage', e);
     }
-    return JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+    // Check bengineer_user schema key
+    const userProfile = this.getUser();
+    if (userProfile) {
+      baseState.onboarded = true;
+      const yearNum = parseInt((userProfile.year || 'year-1').replace('year-', ''), 10) || 1;
+      const semNum = parseInt((userProfile.sem || 'sem-1').replace('sem-', ''), 10) || 1;
+      baseState.user = {
+        ...baseState.user,
+        name: userProfile.name || baseState.user.name,
+        fullName: userProfile.name || baseState.user.fullName,
+        branch: (userProfile.branch || 'cse').toUpperCase(),
+        year: yearNum,
+        semester: semNum
+      };
+    } else {
+      baseState.onboarded = false;
+    }
+
+    return baseState;
   }
 
   saveState() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+      localStorage.setItem(this.appStorageKey, JSON.stringify(this.state));
     } catch (e) {
       console.warn('Could not save state to localStorage', e);
     }
@@ -91,7 +200,7 @@ class StateManager {
       try {
         listener(this.state);
       } catch (e) {
-        console.error('Listener error', e);
+        console.error('State listener error', e);
       }
     }
   }
@@ -101,11 +210,7 @@ class StateManager {
   }
 
   updateUser(userData) {
-    this.state.user = { ...this.state.user, ...userData };
-    if (userData.name && !userData.fullName) {
-      this.state.user.fullName = userData.name;
-    }
-    this.saveState();
+    this.saveUser(userData);
   }
 
   setOnboarded(value) {
@@ -195,9 +300,7 @@ class StateManager {
   }
 
   resetDemo() {
-    this.state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-    this.state.onboarded = false;
-    this.saveState();
+    this.clearUser();
   }
 }
 

@@ -1,0 +1,70 @@
+[
+  {
+    "id": "cs301",
+    "code": "CS-301",
+    "name": "Computer Networks",
+    "branch": "CSE",
+    "year": 3,
+    "semester": 5,
+    "credits": 4,
+    "totalModules": 14,
+    "color": "primary",
+    "description": "OSI & TCP/IP stack, Subnetting, Sliding Window protocols, Routing algorithms (OSPF, BGP), and TCP congestion control.",
+    "icon": "lan",
+    "units": [
+      {
+        "id": 1,
+        "unitNum": "01",
+        "name": "Network Layer Addressing & Routing",
+        "description": "IPv4/IPv6 CIDR Subnetting, Distance Vector, and Link State routing calculations.",
+        "chaptersCount": 6,
+        "marksWeightage": "18 Marks",
+        "chapters": [
+          {
+            "id": 1,
+            "code": "CH-01",
+            "title": "CIDR Subnetting & IP Address Masking",
+            "duration": "18 min read",
+            "weightage": "8 Marks",
+            "summary": "Subnet mask division, broadcast/network address derivations, and VLSM design.",
+            "topics": ["CIDR Notation & Subnet Masks", "Broadcast Address Derivation", "VLSM Calculation Steps", "Dijkstras Shortest Path in OSPF"]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cs302",
+    "code": "CS-302",
+    "name": "Theory of Computation & Automata",
+    "branch": "CSE",
+    "year": 3,
+    "semester": 5,
+    "credits": 4,
+    "totalModules": 12,
+    "color": "secondary",
+    "description": "DFA, NFA, Regular expressions, Pumping Lemma, Context-Free Grammars, Pushdown Automata, and Turing Machines.",
+    "icon": "settings_suggest",
+    "units": [
+      {
+        "id": 1,
+        "unitNum": "01",
+        "name": "Finite Automata & Regular Languages",
+        "description": "DFA minimization, NFA to DFA subset construction, and Arden's Theorem.",
+        "chaptersCount": 5,
+        "marksWeightage": "16 Marks",
+        "chapters": [
+          {
+            "id": 1,
+            "code": "CH-01",
+            "title": "DFA Minimization (Table-Filling Method)",
+            "duration": "20 min read",
+            "weightage": "10 Marks",
+            "summary": "State equivalence partitions, Myhill-Nerode Theorem, and minimal state machine diagrams.",
+            "topics": ["NFA to DFA Subset Construction", "Ardens Theorem for Regular Expressions", "Table-Filling DFA Minimization", "Pumping Lemma for Regular Languages"]
+          }
+        ]
+      }
+    ]
+  }
+]

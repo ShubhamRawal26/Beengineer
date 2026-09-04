@@ -1,0 +1,70 @@
+[
+  {
+    "id": "cs306",
+    "code": "CS-306",
+    "name": "Compiler Design",
+    "branch": "CSE",
+    "year": 3,
+    "semester": 6,
+    "credits": 4,
+    "totalModules": 12,
+    "color": "primary",
+    "description": "Lexical analysis, LL(1) / LR parsers, Syntax Directed Translation, Intermediate code generation, and Code optimization.",
+    "icon": "integration_instructions",
+    "units": [
+      {
+        "id": 1,
+        "unitNum": "01",
+        "name": "Syntax Analysis & LR Parsing Tables",
+        "description": "FIRST and FOLLOW sets, Shift-Reduce parsing, SLR(1), CLR(1), and LALR(1) tables.",
+        "chaptersCount": 5,
+        "marksWeightage": "18 Marks",
+        "chapters": [
+          {
+            "id": 1,
+            "code": "CH-01",
+            "title": "FIRST & FOLLOW Computation & LL(1) Parsing",
+            "duration": "20 min read",
+            "weightage": "10 Marks",
+            "summary": "Rules for computing FIRST and FOLLOW sets, conflict detection, and LL(1) parsing table construction.",
+            "topics": ["FIRST and FOLLOW Computation Rules", "LL(1) Parsing Table Construction", "Shift-Reduce & Reduce-Reduce Conflicts", "LR(0) Items & Canonical Collections"]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cs307",
+    "code": "CS-307",
+    "name": "Software Engineering & Agile",
+    "branch": "CSE",
+    "year": 3,
+    "semester": 6,
+    "credits": 3,
+    "totalModules": 10,
+    "color": "secondary",
+    "description": "SDLC models, Agile/Scrum, Software design patterns, UML modeling, Testing strategies (Unit, Integration, CI/CD).",
+    "icon": "account_tree",
+    "units": [
+      {
+        "id": 1,
+        "unitNum": "01",
+        "name": "Agile Methodologies & Design Patterns",
+        "description": "Scrum sprint planning, Gang of Four design patterns (Singleton, Factory, Observer).",
+        "chaptersCount": 4,
+        "marksWeightage": "14 Marks",
+        "chapters": [
+          {
+            "id": 1,
+            "code": "CH-01",
+            "title": "Gang of Four (GoF) Structural & Behavioral Patterns",
+            "duration": "16 min read",
+            "weightage": "8 Marks",
+            "summary": "Singleton pattern thread safety, Factory method implementation, and Observer event bus architecture.",
+            "topics": ["Singleton Pattern & Thread Safety", "Factory & Abstract Factory Patterns", "Observer Pattern Architecture", "Cyclomatic Complexity & Testing"]
+          }
+        ]
+      }
+    ]
+  }
+]

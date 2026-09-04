@@ -1,0 +1,70 @@
+[
+  {
+    "id": "cs102",
+    "code": "CS-102",
+    "name": "Object Oriented Programming (C++ / Java)",
+    "branch": "CSE",
+    "year": 1,
+    "semester": 2,
+    "credits": 4,
+    "totalModules": 12,
+    "color": "primary",
+    "description": "Classes, objects, inheritance, polymorphism, templates, exception handling, and standard template library (STL).",
+    "icon": "code_blocks",
+    "units": [
+      {
+        "id": 1,
+        "unitNum": "01",
+        "name": "OOP Paradigms & Class Mechanics",
+        "description": "Encapsulation, constructors, destructors, operator overloading, and copy constructors.",
+        "chaptersCount": 6,
+        "marksWeightage": "16 Marks",
+        "chapters": [
+          {
+            "id": 1,
+            "code": "CH-01",
+            "title": "Encapsulation, Constructors & Deep Copy",
+            "duration": "16 min read",
+            "weightage": "8 Marks",
+            "summary": "Deep copy vs shallow copy, initializer lists, and memory management in C++.",
+            "topics": ["Constructors & Destructors", "Deep Copy vs Shallow Copy", "Friend Functions", "Operator Overloading"]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ma104",
+    "code": "MA-104",
+    "name": "Engineering Mathematics II",
+    "branch": "CSE",
+    "year": 1,
+    "semester": 2,
+    "credits": 4,
+    "totalModules": 16,
+    "color": "secondary",
+    "description": "Differential equations, Laplace transforms, Fourier series, and vector calculus.",
+    "icon": "calculate",
+    "units": [
+      {
+        "id": 1,
+        "unitNum": "01",
+        "name": "Ordinary Differential Equations & Laplace",
+        "description": "First order and higher order linear differential equations with constant coefficients.",
+        "chaptersCount": 5,
+        "marksWeightage": "16 Marks",
+        "chapters": [
+          {
+            "id": 1,
+            "code": "CH-01",
+            "title": "Higher Order Linear Differential Equations",
+            "duration": "20 min read",
+            "weightage": "10 Marks",
+            "summary": "Complementary functions and particular integrals for engineering systems.",
+            "topics": ["Characteristic Equation", "Particular Integral Methods", "Cauchy-Euler Equations", "Applications to Oscillations"]
+          }
+        ]
+      }
+    ]
+  }
+]

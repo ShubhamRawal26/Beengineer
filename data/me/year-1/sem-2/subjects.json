@@ -1,0 +1,36 @@
+[
+  {
+    "id": "me102",
+    "code": "ME-102",
+    "name": "Manufacturing Processes & Materials",
+    "branch": "ME",
+    "year": 1,
+    "semester": 2,
+    "credits": 4,
+    "totalModules": 12,
+    "color": "primary",
+    "description": "Casting, welding, machining operations, forming processes, and metallurgy principles.",
+    "icon": "handyman",
+    "units": [
+      {
+        "id": 1,
+        "unitNum": "01",
+        "name": "Metal Casting & Solidification Mechanics",
+        "description": "Sand casting, gating system design, Chvorinov's rule, and riser design.",
+        "chaptersCount": 5,
+        "marksWeightage": "16 Marks",
+        "chapters": [
+          {
+            "id": 1,
+            "code": "CH-01",
+            "title": "Gating System Design & Chvorinov's Rule",
+            "duration": "18 min read",
+            "weightage": "8 Marks",
+            "summary": "Solidification time calculations, modulus method for riser design, and gating ratios.",
+            "topics": ["Chvorinovs Rule Derivation", "Riser Design Modulus Method", "Gating Ratio & Pressurized Systems", "Casting Defects Mitigation"]
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -1,6 +1,7 @@
 /**
  * Beengineer — Main Application Coordinator & Router
- * Connects all 17 screens into a seamless single-page application with deep linking, dark mode, and real-time dual-language (EN / हिन्दी) rendering.
+ * Connects all screens into a seamless single-page application with multi-step Onboarding Screens (Screens 02-08),
+ * LocalStorage state management, dynamic curriculum loading, dark mode, and real-time dual-language (EN / हिन्दी) rendering.
  */
 
 class BeengineerApp {
@@ -8,39 +9,351 @@ class BeengineerApp {
     this.currentRoute = '';
     this.queryParams = {};
     this.splashTimer = null;
+    this.wizardStep = 1;
+    this.wizardData = {
+      name: '',
+      branch: 'cse',
+      year: 'year-1',
+      sem: 'sem-1'
+    };
     this.init();
   }
 
+  /* -------------------------------------------------------------
+     App Initialization & State Check
+  ------------------------------------------------------------- */
   init() {
     // Sync theme and language from state
-    window.appState.applyTheme();
+    if (window.appState) {
+      window.appState.applyTheme();
+    }
 
     // Setup hash router
     window.addEventListener('hashchange', () => this.handleRoute());
-    window.addEventListener('DOMContentLoaded', () => {
+
+    const startApp = () => {
       this.bindGlobalEvents();
       this.applyLanguage();
-      this.handleInitialLanding();
-    });
+      this.checkUserStateOnInit();
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', startApp);
+    } else {
+      startApp();
+    }
 
     // Subscribe to state changes to update header, badges, theme, and language
-    window.appState.subscribe(state => {
-      this.updateGlobalUI(state);
-      this.applyLanguage();
-    });
-  }
-
-  handleInitialLanding() {
-    const hash = window.location.hash;
-    const state = window.appState.getState();
-
-    // If opening without hash or on splash, or user is not onboarded, show splash loader
-    if (!hash || hash === '#' || hash === '#splash' || !state.onboarded) {
-      window.location.hash = '#splash';
+    if (window.appState) {
+      window.appState.subscribe(state => {
+        this.updateGlobalUI(state);
+        this.applyLanguage();
+      });
     }
-    this.handleRoute();
   }
 
+  /**
+   * Requirement 1: State Check on App Init (DOMContentLoaded / Load)
+   * Case A (New User / First Landing): Show Splash Screen with Branding & Progress Bar (~1.8s) -> then redirect to Onboarding screens
+   * Case B (Existing User): Auto-populate dashboard header with "Hey, [User Name]", update track badge, load matching subjects
+   */
+  checkUserStateOnInit() {
+    const rawUser = localStorage.getItem('bengineer_user');
+    let user = null;
+
+    try {
+      if (rawUser) {
+        user = JSON.parse(rawUser);
+      }
+    } catch (e) {
+      console.warn('Invalid bengineer_user in localStorage:', e);
+    }
+
+    const hash = window.location.hash;
+
+    if (user && user.name && user.branch) {
+      // Case B: Existing User
+      this.wizardData = {
+        name: user.name,
+        branch: (user.branch || 'cse').toLowerCase(),
+        year: user.year || 'year-1',
+        sem: user.sem || 'sem-1'
+      };
+
+      this.updateGlobalUI(window.appState ? window.appState.getState() : { user });
+      this.fetchCurriculum(this.wizardData.branch, this.wizardData.year, this.wizardData.sem);
+
+      if (!hash || hash === '#' || hash === '#splash' || hash === '#onboarding') {
+        window.location.hash = '#home';
+      } else {
+        this.handleRoute();
+      }
+    } else {
+      // Case A: New User / First Landing -> Always show Splash Screen with Branding and Progress Bar first!
+      window.location.hash = '#splash';
+      this.showStandaloneView('splash-screen-view');
+      this.initSplashScreen();
+    }
+  }
+
+  /* -------------------------------------------------------------
+     Requirement 4: Dynamic Data Fetch Hook
+     Path: data/${branch}/${year}/${sem}/subjects.json
+  ------------------------------------------------------------- */
+  async fetchCurriculum(branch, year, sem) {
+    const rawBranch = (branch || 'cse').toString().toLowerCase();
+    let rawYear = (year !== undefined ? year : 'year-1').toString().toLowerCase();
+    if (!rawYear.startsWith('year-')) {
+      rawYear = `year-${rawYear.replace(/\D/g, '') || '1'}`;
+    }
+
+    let rawSem = (sem !== undefined ? sem : 'sem-1').toString().toLowerCase();
+    if (!rawSem.startsWith('sem-')) {
+      rawSem = `sem-${rawSem.replace(/\D/g, '') || '1'}`;
+    }
+
+    const path = `data/${rawBranch}/${rawYear}/${rawSem}/subjects.json`;
+
+    try {
+      const response = await fetch(path);
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status} when fetching ${path}`);
+      }
+      const subjectsData = await response.json();
+
+      if (Array.isArray(subjectsData) && subjectsData.length > 0) {
+        if (window.SYLLABUS_DATA) {
+          window.SYLLABUS_DATA.subjects = subjectsData;
+        }
+        this.renderHomeSubjects(subjectsData);
+        if (this.currentRoute === 'syllabus') {
+          this.renderSyllabusCatalog();
+        }
+        return subjectsData;
+      }
+    } catch (err) {
+      console.warn(`Curriculum fetch fallback for ${path}:`, err);
+      if (window.SYLLABUS_DATA && Array.isArray(window.SYLLABUS_DATA.subjects)) {
+        this.renderHomeSubjects(window.SYLLABUS_DATA.subjects);
+        return window.SYLLABUS_DATA.subjects;
+      }
+    }
+    return [];
+  }
+
+  /* -------------------------------------------------------------
+     2. Multi-Step Onboarding Screen Wizard (Screens 02-08)
+  ------------------------------------------------------------- */
+  initOnboardingWizard() {
+    this.wizardStep = 1;
+
+    const existingUser = window.appState ? window.appState.getUser() : null;
+    if (existingUser) {
+      this.wizardData = {
+        name: existingUser.name || '',
+        branch: (existingUser.branch || 'cse').toLowerCase(),
+        year: existingUser.year || 'year-1',
+        sem: existingUser.sem || 'sem-1'
+      };
+    }
+
+    const updateWizardUI = () => {
+      // Hide all step containers
+      document.querySelectorAll('.onboarding-step-container').forEach(el => el.classList.add('hidden'));
+
+      // Show current step container
+      const activeContainer = document.getElementById(`onboarding-step-${this.wizardStep}`);
+      if (activeContainer) activeContainer.classList.remove('hidden');
+
+      const indicatorText = document.getElementById('onboarding-step-indicator');
+      const stepPct = document.getElementById('onboarding-step-pct');
+      const progressBar = document.getElementById('onboarding-progress-bar');
+      const isHindi = window.appState ? (window.appState.getState().language || 'en') === 'hi' : false;
+
+      const pcts = ['25%', '50%', '75%', '100%'];
+      const currentPct = pcts[this.wizardStep - 1] || '25%';
+
+      if (indicatorText) indicatorText.textContent = isHindi ? `चरण ${this.wizardStep} का 4` : `Step ${this.wizardStep} of 4`;
+      if (stepPct) stepPct.textContent = currentPct;
+      if (progressBar) progressBar.style.width = currentPct;
+
+      // Update Step 4 dynamic semesters based on selected Year
+      if (this.wizardStep === 4) {
+        const yearNum = parseInt((this.wizardData.year || 'year-1').replace('year-', ''), 10) || 1;
+        const sem1 = (yearNum - 1) * 2 + 1;
+        const sem2 = (yearNum - 1) * 2 + 2;
+
+        const sem1Key = `sem-${sem1}`;
+        const sem2Key = `sem-${sem2}`;
+
+        // Ensure sem belongs to this year
+        if (this.wizardData.sem !== sem1Key && this.wizardData.sem !== sem2Key) {
+          this.wizardData.sem = sem1Key;
+        }
+
+        const semChoiceA = document.getElementById('sem-choice-a');
+        const semChoiceB = document.getElementById('sem-choice-b');
+
+        if (semChoiceA && semChoiceB) {
+          semChoiceA.innerHTML = `
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-blue-600 text-2xl">school</span>
+              <div>
+                <div class="text-sm font-semibold text-on-surface">${isHindi ? `सेमेस्टर ${sem1}` : `Semester ${sem1}`}</div>
+                <div class="text-[11px] sm:text-xs text-outline">${isHindi ? 'विषम सेमेस्टर पाठ्यक्रम एवं लैब्स' : 'Odd Semester Curriculum & Labs'}</div>
+              </div>
+            </div>
+            <input type="radio" name="onboarding-sem" value="${sem1Key}" ${this.wizardData.sem === sem1Key ? 'checked' : ''} class="w-4 h-4 text-blue-600">
+          `;
+          semChoiceB.innerHTML = `
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-indigo-600 text-2xl">menu_book</span>
+              <div>
+                <div class="text-sm font-semibold text-on-surface">${isHindi ? `सेमेस्टर ${sem2}` : `Semester ${sem2}`}</div>
+                <div class="text-[11px] sm:text-xs text-outline">${isHindi ? 'सम सेमेस्टर पाठ्यक्रम एवं प्रोजेक्ट्स' : 'Even Semester Curriculum & Projects'}</div>
+              </div>
+            </div>
+            <input type="radio" name="onboarding-sem" value="${sem2Key}" ${this.wizardData.sem === sem2Key ? 'checked' : ''} class="w-4 h-4 text-blue-600">
+          `;
+        }
+      }
+    };
+
+    // Step 1: Name validation & form submit
+    const nameInput = document.getElementById('onboarding-name-input');
+    const nameCheck = document.getElementById('onboarding-name-check');
+    const nameError = document.getElementById('onboarding-name-error');
+    const step1Form = document.getElementById('onboarding-step-1-form');
+
+    if (nameInput) {
+      nameInput.value = this.wizardData.name || '';
+      if (this.wizardData.name && nameCheck) nameCheck.classList.remove('hidden');
+
+      nameInput.addEventListener('input', () => {
+        const val = nameInput.value.trim();
+        if (val.length > 0) {
+          if (nameCheck) nameCheck.classList.remove('hidden');
+          if (nameError) nameError.classList.add('hidden');
+          nameInput.classList.remove('border-rose-500');
+        } else {
+          if (nameCheck) nameCheck.classList.add('hidden');
+        }
+      });
+    }
+
+    if (step1Form) {
+      step1Form.onsubmit = (e) => {
+        e.preventDefault();
+        const val = nameInput ? nameInput.value.trim() : '';
+        if (!val) {
+          if (nameError) nameError.classList.remove('hidden');
+          if (nameInput) {
+            nameInput.classList.add('border-rose-500');
+            nameInput.focus();
+          }
+          return;
+        }
+        this.wizardData.name = val;
+        this.wizardStep = 2;
+        updateWizardUI();
+      };
+    }
+
+    // Step 2: Branch Continue
+    const step2Btn = document.getElementById('onboarding-step-2-btn');
+    if (step2Btn) {
+      step2Btn.onclick = () => {
+        const selectedBranch = document.querySelector('input[name="onboarding-branch"]:checked');
+        if (selectedBranch) {
+          this.wizardData.branch = selectedBranch.value.toLowerCase();
+        }
+        this.wizardStep = 3;
+        updateWizardUI();
+      };
+    }
+
+    // Step 3: Year Continue
+    const step3Btn = document.getElementById('onboarding-step-3-btn');
+    if (step3Btn) {
+      step3Btn.onclick = () => {
+        const selectedYear = document.querySelector('input[name="onboarding-year"]:checked');
+        if (selectedYear) {
+          this.wizardData.year = selectedYear.value;
+        }
+        this.wizardStep = 4;
+        updateWizardUI();
+      };
+    }
+
+    // Step 4: Finish -> Save Schema & Enter Dashboard
+    const step4Btn = document.getElementById('onboarding-step-4-btn');
+    if (step4Btn) {
+      step4Btn.onclick = async () => {
+        const selectedSem = document.querySelector('input[name="onboarding-sem"]:checked');
+        if (selectedSem) {
+          this.wizardData.sem = selectedSem.value;
+        }
+
+        const userPayload = {
+          name: this.wizardData.name || 'Engineer',
+          branch: this.wizardData.branch || 'cse',
+          year: this.wizardData.year || 'year-1',
+          sem: this.wizardData.sem || 'sem-1',
+          onboardedAt: new Date().toISOString()
+        };
+
+        // Persist to localStorage
+        if (window.appState) {
+          window.appState.saveUser(userPayload);
+        } else {
+          localStorage.setItem('bengineer_user', JSON.stringify(userPayload));
+        }
+
+        // Fetch dynamic curriculum data
+        await this.fetchCurriculum(userPayload.branch, userPayload.year, userPayload.sem);
+
+        // Update Header & Badges
+        this.updateGlobalUI(window.appState ? window.appState.getState() : { user: userPayload });
+
+        // Navigate to Home
+        window.location.hash = '#home';
+        this.handleRoute();
+      };
+    }
+
+    // Back button triggers
+    document.querySelectorAll('.onboarding-back-btn').forEach(btn => {
+      btn.onclick = () => {
+        if (this.wizardStep > 1) {
+          this.wizardStep--;
+          updateWizardUI();
+        }
+      };
+    });
+
+    updateWizardUI();
+  }
+
+  /* -------------------------------------------------------------
+     Requirement 5: "Preview New User Onboarding State" / Reset Mechanism
+  ------------------------------------------------------------- */
+  previewNewUserOnboardingState() {
+    // Clear LocalStorage item
+    localStorage.removeItem('bengineer_user');
+    if (window.appState) {
+      window.appState.clearUser();
+    }
+
+    // Re-trigger Splash Screen with branding & progress bar (~1.8s) -> then Onboarding Wizard
+    this.wizardStep = 1;
+    window.location.hash = '#splash';
+    this.showStandaloneView('splash-screen-view');
+    this.initSplashScreen();
+  }
+
+  /* -------------------------------------------------------------
+     Global Event Bindings
+  ------------------------------------------------------------- */
   bindGlobalEvents() {
     const sidebar = document.getElementById('app-sidebar');
     const backdrop = document.getElementById('mobile-sidebar-backdrop');
@@ -70,11 +383,12 @@ class BeengineerApp {
       });
     });
 
-    // Quick Language Switcher in Header
-    const headerLangBtn = document.getElementById('header-lang-toggle-btn');
-    if (headerLangBtn) {
-      headerLangBtn.addEventListener('click', () => {
-        window.appState.toggleLanguage();
+    // Wire "Preview New User Onboarding State" button in dashboard header
+    const previewBtn = document.getElementById('home-state-toggle-btn');
+    if (previewBtn) {
+      previewBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        this.previewNewUserOnboardingState();
       });
     }
 
@@ -108,7 +422,7 @@ class BeengineerApp {
   ------------------------------------------------------------- */
   applyLanguage() {
     if (!window.I18N) return;
-    const currentLang = window.appState.getState().language || 'en';
+    const currentLang = window.appState ? (window.appState.getState().language || 'en') : 'en';
     document.documentElement.lang = currentLang;
 
     // Update all static elements with data-i18n
@@ -134,12 +448,6 @@ class BeengineerApp {
         el.title = window.I18N.t(key);
       }
     });
-
-    // Update Header Language Button Text
-    const headerLangLabel = document.getElementById('header-lang-label');
-    if (headerLangLabel) {
-      headerLangLabel.textContent = currentLang === 'hi' ? 'English' : 'हिन्दी';
-    }
 
     // Refresh currently visible route view if in app shell
     const shell = document.getElementById('app-shell');
@@ -206,13 +514,7 @@ class BeengineerApp {
     this.currentRoute = route;
     this.queryParams = queryParams;
 
-    const state = window.appState.getState();
-
-    // If not onboarded and not currently on splash or onboarding, route to splash first
-    if (!state.onboarded && route !== 'splash' && route !== 'onboarding') {
-      window.location.hash = '#splash';
-      return;
-    }
+    const user = window.appState ? window.appState.getUser() : null;
 
     // Handle Splash Screen View
     if (route === 'splash') {
@@ -221,8 +523,8 @@ class BeengineerApp {
       return;
     }
 
-    // Handle Onboarding Wizard View
-    if (route === 'onboarding') {
+    // Handle Onboarding Screen View
+    if (route === 'onboarding' || (!user && route !== 'splash')) {
       this.showStandaloneView('onboarding-wizard-view');
       this.initOnboardingWizard();
       return;
@@ -231,7 +533,9 @@ class BeengineerApp {
     // Main App Shell Views
     this.showAppShellView(route);
     this.updateNavHighlight(route);
-    this.updateGlobalUI(state);
+    if (window.appState) {
+      this.updateGlobalUI(window.appState.getState());
+    }
 
     // Route-specific rendering
     this.reRenderCurrentView();
@@ -278,23 +582,54 @@ class BeengineerApp {
     });
   }
 
+  /**
+   * Update header greeting "Hey, [User Name]", track badge, and sidebar info
+   */
   updateGlobalUI(state) {
-    const user = state.user || {};
+    const rawUser = localStorage.getItem('bengineer_user');
+    let user = state.user || {};
+
+    if (rawUser) {
+      try {
+        const parsed = JSON.parse(rawUser);
+        if (parsed) {
+          const yearNum = parseInt((parsed.year || 'year-1').replace('year-', ''), 10) || 1;
+          const semNum = parseInt((parsed.sem || 'sem-1').replace('sem-', ''), 10) || 1;
+          user = {
+            ...user,
+            name: parsed.name || user.name,
+            branch: (parsed.branch || 'cse').toUpperCase(),
+            year: yearNum,
+            semester: semNum
+          };
+        }
+      } catch (e) {
+        console.warn(e);
+      }
+    }
+
     const name = user.name || 'Engineer';
-    const branch = user.branch || 'CSE';
+    const branch = (user.branch || 'CSE').toUpperCase();
     const year = user.year || 1;
     const sem = user.semester || 1;
+    const isHindi = (state.language || 'en') === 'hi';
 
-    // Update avatar initials
-    const initials = (user.name ? user.name.split(' ').map(n => n[0]).join('') : 'BE').toUpperCase().slice(0, 2);
+    // 1. Update Greeting: "Hey, [User Name]"
+    const greetingEl = document.getElementById('home-greeting');
+    if (greetingEl) {
+      greetingEl.textContent = isHindi ? `नमस्ते, ${name}!` : `Hey, ${name}.`;
+    }
+
+    // 2. Update Avatar Initials
+    const initials = (name ? name.split(' ').map(n => n[0]).join('') : 'BE').toUpperCase().slice(0, 2);
     document.querySelectorAll('.user-avatar-initials').forEach(el => el.textContent = initials);
 
-    // Update Track badges
+    // 3. Update Academic Track Badge: "[Branch] • Year [X] • Sem [Y]"
     document.querySelectorAll('.user-track-text').forEach(el => {
       el.textContent = `${branch} • Year ${year} • Sem ${sem}`;
     });
 
-    // Update Sidebar footer
+    // 4. Update Sidebar footer
     const sidebarFooter = document.getElementById('sidebar-academic-tag');
     if (sidebarFooter) {
       sidebarFooter.textContent = `${branch} • Sem ${this.romanize(sem)}`;
@@ -316,7 +651,7 @@ class BeengineerApp {
     const subtextLabel = document.getElementById('splash-subtext-label');
     const pctLabel = document.getElementById('splash-pct-label');
     const progressBar = document.getElementById('splash-progress-bar');
-    const isHindi = (window.appState.getState().language || 'en') === 'hi';
+    const isHindi = window.appState ? (window.appState.getState().language || 'en') === 'hi' : false;
 
     if (progressBar) progressBar.style.width = '0%';
     if (pctLabel) pctLabel.textContent = '0%';
@@ -346,171 +681,28 @@ class BeengineerApp {
         clearInterval(this.splashTimer);
         this.splashTimer = null;
         setTimeout(() => {
-          const state = window.appState.getState();
-          if (!state.onboarded) {
+          const user = window.appState ? window.appState.getUser() : null;
+          if (!user) {
             window.location.hash = '#onboarding';
+            this.showStandaloneView('onboarding-wizard-view');
+            this.initOnboardingWizard();
           } else {
             window.location.hash = '#home';
+            this.showAppShellView('home');
+            this.renderHomeDashboard();
           }
-        }, 350);
+        }, 300);
       }
-    }, 45); // Completes smoothly in ~1.4s
+    }, 40);
   }
 
   /* -------------------------------------------------------------
-     2. Onboarding 4-Step Wizard
-  ------------------------------------------------------------- */
-  initOnboardingWizard() {
-    let currentStep = 1;
-    const wizardData = {
-      name: '',
-      branch: 'CSE',
-      branchName: 'Computer Science & IT',
-      year: 1,
-      semester: 1
-    };
-
-    const updateWizardUI = () => {
-      document.querySelectorAll('.onboarding-step-container').forEach(el => el.classList.add('hidden'));
-      const activeContainer = document.getElementById(`onboarding-step-${currentStep}`);
-      if (activeContainer) activeContainer.classList.remove('hidden');
-
-      const indicatorText = document.getElementById('onboarding-step-indicator');
-      const stepPct = document.getElementById('onboarding-step-pct');
-      const progressBar = document.getElementById('onboarding-progress-bar');
-      const isHindi = (window.appState.getState().language || 'en') === 'hi';
-
-      const pcts = ['25%', '50%', '75%', '100%'];
-      if (indicatorText) indicatorText.textContent = isHindi ? `चरण ${currentStep} का 4` : `Step ${currentStep} of 4`;
-      if (stepPct) stepPct.textContent = pcts[currentStep - 1];
-      if (progressBar) progressBar.style.width = pcts[currentStep - 1];
-
-      // Update semester choices based on selected Year
-      if (currentStep === 4) {
-        const sem1 = (wizardData.year - 1) * 2 + 1;
-        const sem2 = (wizardData.year - 1) * 2 + 2;
-        const semChoiceA = document.getElementById('sem-choice-a');
-        const semChoiceB = document.getElementById('sem-choice-b');
-        if (semChoiceA && semChoiceB) {
-          semChoiceA.innerHTML = `
-            <div class="flex items-center gap-3">
-              <span class="material-symbols-outlined text-blue-600 text-2xl">school</span>
-              <div>
-                <div class="text-sm font-semibold text-on-surface">${isHindi ? `सेमेस्टर ${sem1}` : `Semester ${sem1}`}</div>
-                <div class="text-[11px] sm:text-xs text-outline">${isHindi ? 'विषम सेमेस्टर पाठ्यक्रम एवं लैब्स' : 'Odd Semester Curriculum & Labs'}</div>
-              </div>
-            </div>
-            <input type="radio" name="onboarding-sem" value="${sem1}" checked class="w-4 h-4 text-blue-600">
-          `;
-          semChoiceB.innerHTML = `
-            <div class="flex items-center gap-3">
-              <span class="material-symbols-outlined text-indigo-600 text-2xl">menu_book</span>
-              <div>
-                <div class="text-sm font-semibold text-on-surface">${isHindi ? `सेमेस्टर ${sem2}` : `Semester ${sem2}`}</div>
-                <div class="text-[11px] sm:text-xs text-outline">${isHindi ? 'सम सेमेस्टर पाठ्यक्रम एवं प्रोजेक्ट्स' : 'Even Semester Curriculum & Projects'}</div>
-              </div>
-            </div>
-            <input type="radio" name="onboarding-sem" value="${sem2}" class="w-4 h-4 text-blue-600">
-          `;
-        }
-      }
-    };
-
-    // Name input validation
-    const nameInput = document.getElementById('onboarding-name-input');
-    const nameCheck = document.getElementById('onboarding-name-check');
-    const nameError = document.getElementById('onboarding-name-error');
-
-    if (nameInput) {
-      nameInput.value = window.appState.getState().user.name || '';
-      nameInput.addEventListener('input', () => {
-        if (nameInput.value.trim().length > 0) {
-          if (nameCheck) nameCheck.classList.remove('hidden');
-          if (nameError) nameError.classList.add('hidden');
-        } else {
-          if (nameCheck) nameCheck.classList.add('hidden');
-        }
-      });
-    }
-
-    // Step 1 Continue
-    const step1Form = document.getElementById('onboarding-step-1-form');
-    if (step1Form) {
-      step1Form.onsubmit = (e) => {
-        e.preventDefault();
-        const val = nameInput ? nameInput.value.trim() : '';
-        if (!val) {
-          if (nameError) nameError.classList.remove('hidden');
-          if (nameInput) nameInput.focus();
-          return;
-        }
-        wizardData.name = val;
-        currentStep = 2;
-        updateWizardUI();
-      };
-    }
-
-    // Step 2 Branch Continue
-    const step2Btn = document.getElementById('onboarding-step-2-btn');
-    if (step2Btn) {
-      step2Btn.onclick = () => {
-        const selectedBranch = document.querySelector('input[name="onboarding-branch"]:checked');
-        if (selectedBranch) {
-          wizardData.branch = selectedBranch.value;
-          wizardData.branchName = selectedBranch.getAttribute('data-name') || 'Engineering';
-        }
-        currentStep = 3;
-        updateWizardUI();
-      };
-    }
-
-    // Step 3 Year Continue
-    const step3Btn = document.getElementById('onboarding-step-3-btn');
-    if (step3Btn) {
-      step3Btn.onclick = () => {
-        const selectedYear = document.querySelector('input[name="onboarding-year"]:checked');
-        if (selectedYear) {
-          wizardData.year = parseInt(selectedYear.value, 10);
-        }
-        currentStep = 4;
-        updateWizardUI();
-      };
-    }
-
-    // Step 4 Finish
-    const step4Btn = document.getElementById('onboarding-step-4-btn');
-    if (step4Btn) {
-      step4Btn.onclick = () => {
-        const selectedSem = document.querySelector('input[name="onboarding-sem"]:checked');
-        if (selectedSem) {
-          wizardData.semester = parseInt(selectedSem.value, 10);
-        }
-        window.appState.updateUser(wizardData);
-        window.appState.setOnboarded(true);
-        window.location.hash = '#home';
-      };
-    }
-
-    // Back buttons
-    document.querySelectorAll('.onboarding-back-btn').forEach(btn => {
-      btn.onclick = () => {
-        if (currentStep > 1) {
-          currentStep--;
-          updateWizardUI();
-        }
-      };
-    });
-
-    updateWizardUI();
-  }
-
-  /* -------------------------------------------------------------
-     3. Home Dashboard (Screens 09 & 10)
+     3. Home Dashboard
   ------------------------------------------------------------- */
   renderHomeDashboard() {
-    const state = window.appState.getState();
-    const user = state.user;
-    const isNewUser = state.isNewUserState;
+    const state = window.appState ? window.appState.getState() : {};
+    const user = state.user || {};
+    const isNewUser = state.isNewUserState || !window.appState || !window.appState.getUser();
     const isHindi = (state.language || 'en') === 'hi';
 
     const greetingEl = document.getElementById('home-greeting');
@@ -522,29 +714,20 @@ class BeengineerApp {
     const heroProgressText = document.getElementById('home-hero-progress-text');
     const heroProgressPct = document.getElementById('home-hero-progress-pct');
     const heroProgressBar = document.getElementById('home-hero-progress-bar');
-    const homeSubjectsGrid = document.getElementById('home-subjects-grid');
-    const stateToggleBtn = document.getElementById('home-state-toggle-btn');
     const stateToggleText = document.getElementById('home-state-toggle-text');
+
+    const name = user.name || 'Engineer';
 
     if (greetingEl) {
       if (isHindi) {
-        greetingEl.textContent = isNewUser ? `Beengineer में स्वागत है, ${user.name}!` : `नमस्ते, ${user.name}!`;
+        greetingEl.textContent = isNewUser ? `Beengineer में स्वागत है, ${name}!` : `नमस्ते, ${name}!`;
       } else {
-        greetingEl.textContent = isNewUser ? `Welcome to Beengineer, ${user.name}!` : `Hey, ${user.name}.`;
+        greetingEl.textContent = isNewUser ? `Welcome to Beengineer, ${name}!` : `Hey, ${name}.`;
       }
     }
 
     if (stateToggleText) {
-      stateToggleText.textContent = isNewUser 
-        ? (isHindi ? 'सक्रिय अध्ययन स्थिति पर स्विच करें' : 'Switch to Active Learning State')
-        : (isHindi ? 'नए विद्यार्थी का ऑनबोर्डिंग दृश्य देखें' : 'Preview New User Onboarding State');
-    }
-
-    if (stateToggleBtn) {
-      stateToggleBtn.onclick = () => {
-        window.appState.setNewUserState(!isNewUser);
-        this.renderHomeDashboard();
-      };
+      stateToggleText.textContent = isHindi ? 'नए विद्यार्थी का ऑनबोर्डिंग दृश्य देखें' : 'Preview New User Onboarding State';
     }
 
     if (isNewUser) {
@@ -571,89 +754,98 @@ class BeengineerApp {
       if (heroProgressBar) heroProgressBar.style.width = '66%';
     }
 
-    // Render subjects grid
-    if (homeSubjectsGrid) {
-      const subjects = window.SYLLABUS_DATA.subjects;
-      homeSubjectsGrid.innerHTML = subjects.map(sub => {
-        const isCs = sub.color === 'primary';
-        const colorClass = isCs ? 'text-primary bg-blue-50 dark:bg-blue-950/60 border-blue-100 dark:border-blue-900' : 'text-secondary bg-purple-50 dark:bg-purple-950/60 border-purple-100 dark:border-purple-900';
-        const hoverClass = isCs ? 'group-hover:bg-primary-container group-hover:text-white' : 'group-hover:bg-secondary-container group-hover:text-white';
-        const subName = window.I18N ? window.I18N.getSubjectName(sub) : sub.name;
-        const subDesc = window.I18N ? window.I18N.getSubjectDesc(sub) : sub.description;
-        const statusText = isNewUser 
-          ? (isHindi ? 'शुरू नहीं हुआ' : 'Not started')
-          : (isHindi ? 'प्रगति पर है' : 'In Progress');
-        const modulesText = isHindi ? 'मॉड्यूल' : 'Modules';
-        const exploreText = isHindi ? 'देखें' : 'Explore';
-
-        return `
-          <a href="#units?subject=${sub.id}" class="group relative flex flex-col justify-between p-6 sm:p-7 rounded-2xl bg-surface-lowest shadow-sm hover:shadow-lg transition-all duration-200 border border-outline-variant/40 hover:border-primary-container/50 hover:-translate-y-1 min-h-[270px]">
-            <div class="flex flex-col">
-              <div class="flex items-center justify-between mb-4">
-                <div class="w-12 h-12 rounded-2xl border ${colorClass} ${hoverClass} flex items-center justify-center transition-all shrink-0 shadow-xs">
-                  <span class="material-symbols-outlined text-[24px]">${sub.icon}</span>
-                </div>
-                <span class="text-[11px] text-outline font-semibold px-2.5 py-1 rounded-full bg-surface-low border border-outline-variant/30">${statusText}</span>
-              </div>
-              <div class="mb-2">
-                <span class="text-xs font-extrabold ${isCs ? 'text-primary dark:text-blue-400' : 'text-secondary dark:text-purple-400'} uppercase tracking-wider">${sub.code}</span>
-                <h3 class="font-display text-base sm:text-lg font-bold text-on-surface tracking-tight group-hover:text-primary transition-colors mt-1 leading-snug line-clamp-1">${subName}</h3>
-              </div>
-              <p class="text-xs text-outline line-clamp-2 leading-relaxed mb-6">${subDesc}</p>
-            </div>
-            <div class="pt-4 mt-auto border-t border-outline-variant/20 flex items-center justify-between text-outline group-hover:text-primary transition-colors text-xs font-semibold">
-              <span class="text-tertiary flex items-center gap-1.5 font-medium">
-                <span class="w-1.5 h-1.5 rounded-full ${isCs ? 'bg-primary' : 'bg-secondary'}"></span>
-                <span>${sub.totalModules} ${modulesText}</span>
-              </span>
-              <span class="inline-flex items-center gap-1 text-primary dark:text-blue-400 group-hover:translate-x-1 transition-transform">
-                <span>${exploreText}</span>
-                <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-              </span>
-            </div>
-          </a>
-        `;
-      }).join('');
+    // Render subjects grid from syllabus data
+    if (window.SYLLABUS_DATA && Array.isArray(window.SYLLABUS_DATA.subjects)) {
+      this.renderHomeSubjects(window.SYLLABUS_DATA.subjects);
     }
   }
 
-  /* -------------------------------------------------------------
-     4. Syllabus Subject Catalog (Screen 11)
-  ------------------------------------------------------------- */
-  renderSyllabusCatalog() {
-    const container = document.getElementById('syllabus-subjects-list');
-    if (!container) return;
+  renderHomeSubjects(subjects) {
+    const homeSubjectsGrid = document.getElementById('home-subjects-grid');
+    if (!homeSubjectsGrid || !Array.isArray(subjects)) return;
 
-    const isHindi = (window.appState.getState().language || 'en') === 'hi';
-    const subjects = window.SYLLABUS_DATA.subjects;
-    const unitsText = isHindi ? 'यूनिट्स' : 'Units';
-    const creditsText = isHindi ? 'क्रेडिट्स' : 'Credits';
-    const coreText = isHindi ? 'यूनिवर्सिटी कोर' : 'University Core';
-    const exploreBtnText = isHindi ? 'यूनिट्स देखें' : 'Explore Units';
+    const state = window.appState ? window.appState.getState() : {};
+    const isNewUser = state.isNewUserState || !window.appState || !window.appState.getUser();
+    const isHindi = (state.language || 'en') === 'hi';
 
-    container.innerHTML = subjects.map(sub => {
+    homeSubjectsGrid.innerHTML = subjects.map(sub => {
+      const isCs = sub.color === 'primary';
+      const colorClass = isCs ? 'text-primary bg-blue-50 dark:bg-blue-950/60 border-blue-100 dark:border-blue-900' : 'text-secondary bg-purple-50 dark:bg-purple-950/60 border-purple-100 dark:border-purple-900';
+      const hoverClass = isCs ? 'group-hover:bg-primary-container group-hover:text-white' : 'group-hover:bg-secondary-container group-hover:text-white';
       const subName = window.I18N ? window.I18N.getSubjectName(sub) : sub.name;
       const subDesc = window.I18N ? window.I18N.getSubjectDesc(sub) : sub.description;
+      const statusText = isNewUser 
+        ? (isHindi ? 'शुरू नहीं हुआ' : 'Not started')
+        : (isHindi ? 'प्रगति पर है' : 'In Progress');
+      const modulesText = isHindi ? 'मॉड्यूल' : 'Modules';
+      const exploreText = isHindi ? 'देखें' : 'Explore';
 
       return `
-        <div class="rounded-2xl bg-surface-lowest p-4 sm:p-6 shadow-sm border border-outline-variant/30 hover:border-primary-container/40 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 group">
-          <div class="flex items-start gap-3 sm:gap-4">
-            <div class="w-12 h-12 rounded-xl bg-primary-fixed text-primary flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-[24px] sm:text-[26px]">${sub.icon}</span>
+        <a href="#units?subject=${sub.id}" class="group relative flex flex-col justify-between p-6 sm:p-7 rounded-2xl bg-surface-lowest shadow-sm hover:shadow-lg transition-all duration-200 border border-outline-variant/40 hover:border-primary-container/50 hover:-translate-y-1 min-h-[270px]">
+          <div class="flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-12 h-12 rounded-2xl border ${colorClass} ${hoverClass} flex items-center justify-center transition-all shrink-0 shadow-xs">
+                <span class="material-symbols-outlined text-[24px]">${sub.icon || 'menu_book'}</span>
+              </div>
+              <span class="text-[11px] text-outline font-semibold px-2.5 py-1 rounded-full bg-surface-low border border-outline-variant/30">${statusText}</span>
+            </div>
+            <div class="mb-2">
+              <span class="text-xs font-extrabold ${isCs ? 'text-primary dark:text-blue-400' : 'text-secondary dark:text-purple-400'} uppercase tracking-wider">${sub.code}</span>
+              <h3 class="font-display text-base sm:text-lg font-bold text-on-surface tracking-tight group-hover:text-primary transition-colors mt-1 leading-snug line-clamp-1">${subName}</h3>
+            </div>
+            <p class="text-xs text-outline line-clamp-2 leading-relaxed mb-6">${subDesc}</p>
+          </div>
+          <div class="pt-4 mt-auto border-t border-outline-variant/20 flex items-center justify-between text-outline group-hover:text-primary transition-colors text-xs font-semibold">
+            <span>${sub.totalModules || 12} ${modulesText}</span>
+            <span class="flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+              <span>${exploreText}</span>
+              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+            </span>
+          </div>
+        </a>
+      `;
+    }).join('');
+  }
+
+  /* -------------------------------------------------------------
+     4. Syllabus Catalog (Screen 11)
+  ------------------------------------------------------------- */
+  renderSyllabusCatalog() {
+    const grid = document.getElementById('syllabus-catalog-grid');
+    if (!grid || !window.SYLLABUS_DATA) return;
+
+    const subjects = window.SYLLABUS_DATA.subjects || [];
+    const isHindi = window.appState ? (window.appState.getState().language || 'en') === 'hi' : false;
+
+    grid.innerHTML = subjects.map(sub => {
+      const isCs = sub.color === 'primary';
+      const subName = window.I18N ? window.I18N.getSubjectName(sub) : sub.name;
+      const subDesc = window.I18N ? window.I18N.getSubjectDesc(sub) : sub.description;
+      const unitsText = isHindi ? 'यूनिट्स' : 'Units';
+      const creditsText = isHindi ? 'क्रेडिट्स' : 'Credits';
+      const viewText = isHindi ? 'यूनिट देखें' : 'View Units';
+
+      return `
+        <div class="bg-surface-lowest rounded-3xl p-6 sm:p-8 shadow-sm border border-outline-variant/40 flex flex-col justify-between hover:shadow-md hover:border-primary-container/40 transition-all group">
+          <div class="flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <div class="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-primary dark:text-blue-400 flex items-center justify-center border border-blue-100 dark:border-blue-900 group-hover:bg-primary group-hover:text-white transition-all shadow-xs">
+                <span class="material-symbols-outlined text-[24px]">${sub.icon || 'menu_book'}</span>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-surface-low text-xs font-bold text-outline border border-outline-variant/30">
+                ${sub.credits || 4} ${creditsText}
+              </span>
             </div>
             <div>
-              <div class="flex items-center gap-2 mb-1 flex-wrap">
-                <span class="px-2 py-0.5 rounded bg-primary-fixed text-on-primary-fixed text-[11px] font-bold">${sub.code}</span>
-                <span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant text-[11px] font-medium">${sub.units.length} ${unitsText} • ${sub.credits} ${creditsText}</span>
-                <span class="px-2 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed text-[11px] font-semibold">${coreText}</span>
-              </div>
-              <h2 class="font-display text-base sm:text-lg font-bold text-on-surface group-hover:text-primary transition-colors">${subName}</h2>
-              <p class="text-xs sm:text-sm text-outline mt-0.5 max-w-2xl leading-relaxed">${subDesc}</p>
+              <span class="text-xs font-extrabold text-primary dark:text-blue-400 uppercase tracking-wider">${sub.code}</span>
+              <h3 class="font-display text-xl font-bold text-on-surface tracking-tight mt-1 leading-snug">${subName}</h3>
+              <p class="text-xs sm:text-sm text-outline mt-2 leading-relaxed line-clamp-2">${subDesc}</p>
             </div>
           </div>
-          <div class="flex items-center gap-2 shrink-0 self-start md:self-auto">
-            <a href="#units?subject=${sub.id}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-container text-white hover:bg-primary transition-colors text-xs sm:text-sm font-semibold shadow-sm">
-              <span>${exploreBtnText}</span>
+          <div class="pt-6 mt-6 border-t border-outline-variant/30 flex items-center justify-between">
+            <span class="text-xs font-bold text-on-surface">${(sub.units || []).length || 5} ${unitsText}</span>
+            <a href="#units?subject=${sub.id}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-container text-white text-xs font-semibold hover:bg-primary-dark active:scale-[0.98] transition-all shadow-sm">
+              <span>${viewText}</span>
               <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
             </a>
           </div>
@@ -663,56 +855,62 @@ class BeengineerApp {
   }
 
   /* -------------------------------------------------------------
-     5. Subject Units List (Screen 12)
+     5. Subject Units View (Screen 12)
   ------------------------------------------------------------- */
   renderSubjectUnits(subjectId) {
-    const sub = window.SYLLABUS_DATA.subjects.find(s => s.id === subjectId) || window.SYLLABUS_DATA.subjects[0];
-    const headerTitle = document.getElementById('units-subject-title');
-    const headerCode = document.getElementById('units-subject-code');
-    const headerDesc = document.getElementById('units-subject-desc');
-    const listContainer = document.getElementById('units-list-container');
-    const isHindi = (window.appState.getState().language || 'en') === 'hi';
+    if (!window.SYLLABUS_DATA) return;
+    const subjects = window.SYLLABUS_DATA.subjects || [];
+    const sub = subjects.find(s => s.id === subjectId) || subjects[0];
+    if (!sub) return;
+
+    const isHindi = window.appState ? (window.appState.getState().language || 'en') === 'hi' : false;
+
+    // Header & Meta Elements
+    const codeEl = document.getElementById('units-subject-code');
+    const nameEl = document.getElementById('units-subject-name');
+    const descEl = document.getElementById('units-subject-desc');
+    const creditsEl = document.getElementById('units-subject-credits');
+    const container = document.getElementById('units-list-container');
 
     const subName = window.I18N ? window.I18N.getSubjectName(sub) : sub.name;
     const subDesc = window.I18N ? window.I18N.getSubjectDesc(sub) : sub.description;
 
-    if (headerTitle) headerTitle.textContent = subName;
-    if (headerCode) headerCode.textContent = sub.code;
-    if (headerDesc) headerDesc.textContent = subDesc;
+    if (codeEl) codeEl.textContent = sub.code;
+    if (nameEl) nameEl.textContent = subName;
+    if (descEl) descEl.textContent = subDesc;
+    if (creditsEl) creditsEl.textContent = `${sub.credits || 4} ${isHindi ? 'क्रेडिट्स' : 'Credits'}`;
 
-    if (listContainer) {
-      const chaptersWord = isHindi ? 'चैप्टर्स' : 'Chapters';
-      const viewChaptersText = isHindi ? 'चैप्टर देखें' : 'View Chapters';
-      const studyNowText = isHindi ? 'अभी पढ़ें' : 'Study Now';
-
-      listContainer.innerHTML = sub.units.map(unit => {
-        const uName = window.I18N ? window.I18N.getUnitName(sub.id, unit) : `Unit ${unit.unitNum}: ${unit.name}`;
+    if (container) {
+      const units = sub.units || [];
+      container.innerHTML = units.map(unit => {
+        const uName = window.I18N ? window.I18N.getUnitName(sub.id, unit) : unit.name;
         const uDesc = window.I18N ? window.I18N.getUnitDesc(sub.id, unit) : unit.description;
+        const chaptersCount = unit.chaptersCount || (unit.chapters ? unit.chapters.length : 6);
+        const marks = unit.marksWeightage || '16 Marks';
+        const chText = isHindi ? 'अध्याय' : 'Chapters';
+        const viewText = isHindi ? 'अध्याय देखें' : 'View Chapters';
 
         return `
-          <div class="rounded-2xl bg-surface-lowest p-4 sm:p-6 shadow-sm border border-outline-variant/30 hover:border-primary-container/40 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 group">
-            <div class="flex items-start gap-3 sm:gap-4">
-              <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-primary-fixed flex items-center justify-center text-primary font-display text-base sm:text-lg font-bold shrink-0">
-                ${unit.unitNum}
+          <div class="bg-surface-lowest rounded-3xl p-6 sm:p-8 shadow-sm border border-outline-variant/40 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 hover:shadow-md hover:border-primary-container/40 transition-all">
+            <div class="flex items-start gap-4 sm:gap-6">
+              <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-primary dark:text-blue-400 font-display font-extrabold text-lg sm:text-xl flex items-center justify-center border border-blue-100 dark:border-blue-900 shrink-0">
+                ${unit.unitNum || '01'}
               </div>
-              <div>
-                <div class="flex items-center gap-2 mb-1 flex-wrap">
-                  <span class="text-[11px] uppercase font-bold tracking-wider text-primary">${isHindi ? `यूनिट ${unit.unitNum}` : `Unit ${unit.unitNum}`}</span>
-                  <span class="text-outline-variant text-[11px]">•</span>
-                  <span class="text-xs text-outline">${unit.chaptersCount} ${chaptersWord} • ${unit.marksWeightage}</span>
+              <div class="flex flex-col">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="text-xs font-bold text-primary dark:text-blue-400 uppercase tracking-wider">${isHindi ? 'यूनिट' : 'Unit'} ${unit.unitNum || '01'}</span>
+                  <span class="text-outline text-xs">•</span>
+                  <span class="text-xs font-semibold text-outline">${marks}</span>
                 </div>
-                <h2 class="font-display text-base sm:text-lg font-bold text-on-surface group-hover:text-primary transition-colors">${uName}</h2>
-                <p class="text-xs sm:text-sm text-outline mt-0.5 leading-relaxed">${uDesc}</p>
+                <h3 class="font-display text-lg sm:text-xl font-bold text-on-surface tracking-tight leading-snug">${uName}</h3>
+                <p class="text-xs sm:text-sm text-outline mt-1.5 leading-relaxed max-w-2xl">${uDesc}</p>
               </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0 self-start md:self-auto flex-wrap">
-              <a href="#chapters?subject=${sub.id}&unit=${unit.id}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface-low text-on-surface hover:bg-surface-container transition-colors text-xs font-semibold">
-                <span class="material-symbols-outlined text-[16px]">list</span>
-                <span>${viewChaptersText}</span>
-              </a>
-              <a href="#notes?subject=${sub.id}&unit=${unit.id}&chapter=${unit.chapters[0] ? unit.chapters[0].id : 1}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-container text-white hover:bg-primary transition-colors text-xs font-semibold shadow-sm">
-                <span>${studyNowText}</span>
-                <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+            <div class="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end shrink-0 border-t md:border-t-0 pt-4 md:pt-0 border-outline-variant/20">
+              <span class="text-xs font-semibold text-outline">${chaptersCount} ${chText}</span>
+              <a href="#chapters?subject=${sub.id}&unit=${unit.id}" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary-container text-white text-xs sm:text-sm font-semibold hover:bg-primary-dark active:scale-[0.98] transition-all shadow-sm">
+                <span>${viewText}</span>
+                <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
               </a>
             </div>
           </div>
@@ -722,52 +920,59 @@ class BeengineerApp {
   }
 
   /* -------------------------------------------------------------
-     6. Unit Chapters List (Screen 13)
+     6. Unit Chapters View (Screen 13)
   ------------------------------------------------------------- */
   renderUnitChapters(subjectId, unitId) {
-    const sub = window.SYLLABUS_DATA.subjects.find(s => s.id === subjectId) || window.SYLLABUS_DATA.subjects[0];
-    const unit = sub.units.find(u => u.id === unitId) || sub.units[0];
-    const isHindi = (window.appState.getState().language || 'en') === 'hi';
+    if (!window.SYLLABUS_DATA) return;
+    const subjects = window.SYLLABUS_DATA.subjects || [];
+    const sub = subjects.find(s => s.id === subjectId) || subjects[0];
+    if (!sub) return;
 
-    const breadcrumbSub = document.getElementById('chapters-breadcrumb-subject');
-    const breadcrumbUnit = document.getElementById('chapters-breadcrumb-unit');
+    const unit = (sub.units || []).find(u => u.id === unitId) || (sub.units ? sub.units[0] : null);
+    if (!unit) return;
+
+    const isHindi = window.appState ? (window.appState.getState().language || 'en') === 'hi' : false;
+
+    // Header & Meta Elements
+    const bcSubject = document.getElementById('chapters-bc-subject');
+    const bcUnit = document.getElementById('chapters-bc-unit');
     const headerTitle = document.getElementById('chapters-unit-title');
     const headerDesc = document.getElementById('chapters-unit-desc');
-    const chaptersContainer = document.getElementById('chapters-list-container');
+    const backBtn = document.getElementById('chapters-back-to-units');
+    const container = document.getElementById('chapters-list-container');
 
-    const subName = window.I18N ? window.I18N.getSubjectName(sub) : sub.name;
-    const uName = window.I18N ? window.I18N.getUnitName(sub.id, unit) : `Unit ${unit.unitNum}: ${unit.name}`;
+    const uName = window.I18N ? window.I18N.getUnitName(sub.id, unit) : unit.name;
     const uDesc = window.I18N ? window.I18N.getUnitDesc(sub.id, unit) : unit.description;
 
-    if (breadcrumbSub) breadcrumbSub.textContent = subName;
-    if (breadcrumbUnit) breadcrumbUnit.textContent = isHindi ? `यूनिट ${unit.unitNum}` : `Unit ${unit.unitNum}`;
-    if (headerTitle) headerTitle.textContent = uName;
+    if (bcSubject) bcSubject.textContent = sub.code;
+    if (bcUnit) bcUnit.textContent = `${isHindi ? 'यूनिट' : 'Unit'} ${unit.unitNum || '01'}`;
+    if (headerTitle) headerTitle.textContent = `${isHindi ? 'यूनिट' : 'Unit'} ${unit.unitNum || '01'}: ${uName}`;
     if (headerDesc) headerDesc.textContent = uDesc;
+    if (backBtn) backBtn.href = `#units?subject=${sub.id}`;
 
-    if (chaptersContainer) {
-      const studyBtnText = isHindi ? 'चैप्टर पढ़ें' : 'Study Chapter';
-
-      chaptersContainer.innerHTML = unit.chapters.map(ch => {
+    if (container) {
+      const chapters = unit.chapters || [];
+      container.innerHTML = chapters.map(ch => {
         const chTitle = window.I18N ? window.I18N.getChapterTitle(sub.id, unit.id, ch) : ch.title;
-        const chSubtitle = window.I18N ? window.I18N.getChapterSubtitle(sub.id, unit.id, ch) : ch.summary;
+        const chSummary = window.I18N ? window.I18N.getChapterSummary(sub.id, unit.id, ch) : ch.summary;
+        const studyText = isHindi ? 'नोट्स पढ़ें' : 'Study Notes';
 
         return `
-          <div class="rounded-2xl bg-surface-lowest p-4 sm:p-6 shadow-sm border border-outline-variant/30 hover:border-primary-container/40 transition-all flex flex-col gap-3 group">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="px-2 py-0.5 rounded bg-primary-fixed text-on-primary-fixed text-[11px] font-bold">${ch.code}</span>
-                <span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant text-[11px] font-medium">${ch.duration}</span>
-                <span class="px-2 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed text-[11px] font-semibold">${ch.weightage}</span>
+          <div class="bg-surface-lowest rounded-3xl p-6 sm:p-8 shadow-sm border border-outline-variant/40 flex flex-col justify-between hover:shadow-md hover:border-primary-container/40 transition-all group">
+            <div class="flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-primary dark:text-blue-400 uppercase tracking-wider">${ch.code}</span>
+                <span class="text-xs text-outline font-semibold px-2.5 py-1 rounded-full bg-surface-low border border-outline-variant/30">${ch.duration || '15 min read'}</span>
               </div>
-              <a href="#notes?subject=${sub.id}&unit=${unit.id}&chapter=${ch.id}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-primary-container text-white hover:bg-primary transition-colors text-xs font-semibold self-start sm:self-auto">
-                <span>${studyBtnText}</span>
+              <h4 class="font-display text-base sm:text-lg font-bold text-on-surface tracking-tight group-hover:text-primary transition-colors leading-snug">${chTitle}</h4>
+              <p class="text-xs sm:text-sm text-outline leading-relaxed line-clamp-2">${chSummary}</p>
+            </div>
+            <div class="pt-5 mt-5 border-t border-outline-variant/20 flex items-center justify-between">
+              <span class="text-xs font-semibold text-outline">${isHindi ? 'अंक भार' : 'Weightage'}: ${ch.weightage || '6-8 Marks'}</span>
+              <a href="#notes?subject=${sub.id}&unit=${unit.id}&chapter=${ch.id}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary-dark active:scale-[0.98] transition-all shadow-sm">
+                <span>${studyText}</span>
                 <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
               </a>
-            </div>
-            <h3 class="font-display text-base sm:text-lg font-bold text-on-surface group-hover:text-primary transition-colors">${chTitle}</h3>
-            <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">${chSubtitle}</p>
-            <div class="pt-1 flex flex-wrap gap-1.5 sm:gap-2">
-              ${ch.topics.map(t => `<span class="px-2.5 py-0.5 rounded-full bg-surface-low text-outline text-[11px] font-medium">• ${t}</span>`).join('')}
             </div>
           </div>
         `;
@@ -776,34 +981,45 @@ class BeengineerApp {
   }
 
   /* -------------------------------------------------------------
-     7. Topic-wise Notes & Formula Reader (Screen 14)
+     7. Topic Notes & Formula Reader (Screen 14)
   ------------------------------------------------------------- */
   renderTopicNotes(subjectId, unitId, chapterId) {
-    const sub = window.SYLLABUS_DATA.subjects.find(s => s.id === subjectId) || window.SYLLABUS_DATA.subjects[0];
-    const unit = sub.units.find(u => u.id === unitId) || sub.units[0];
-    const chapter = unit.chapters.find(c => c.id === chapterId) || unit.chapters[0];
-    const isHindi = (window.appState.getState().language || 'en') === 'hi';
+    if (!window.SYLLABUS_DATA) return;
+    const subjects = window.SYLLABUS_DATA.subjects || [];
+    const sub = subjects.find(s => s.id === subjectId) || subjects[0];
+    if (!sub) return;
+
+    const unit = (sub.units || []).find(u => u.id === unitId) || (sub.units ? sub.units[0] : null);
+    if (!unit) return;
+
+    const chapter = (unit.chapters || []).find(c => c.id === chapterId) || (unit.chapters ? unit.chapters[0] : null);
+    if (!chapter) return;
+
+    const isHindi = window.appState ? (window.appState.getState().language || 'en') === 'hi' : false;
 
     const chTitle = window.I18N ? window.I18N.getChapterTitle(sub.id, unit.id, chapter) : chapter.title;
-    const chSubtitle = window.I18N ? window.I18N.getChapterSubtitle(sub.id, unit.id, chapter) : chapter.summary;
+    const chSubtitle = window.I18N ? window.I18N.getChapterSummary(sub.id, unit.id, chapter) : chapter.summary;
 
     const content = chapter.content || {
       heroSubtitle: chSubtitle,
       formula: {
-        title: isHindi ? 'मुख्य कॉन्सेप्ट और फॉर्मूला' : 'Core Concept & Governing Formulation',
-        code: 'Complexity: T(n) = O(log n)  |  Space: O(1)',
+        title: isHindi ? 'मेमोरी एड्रेस फॉर्मूला' : 'Row-Major 2D Memory Address Formula',
+        code: 'Addr(A[i][j]) = Base_Address + w × [(i - Lr) × N + (j - Lc)]',
         variables: [
-          { name: 'n', desc: isHindi ? 'इनपुट तत्वों की संख्या' : 'Number of discrete input elements' }
+          { name: 'Base_Address', desc: isHindi ? 'रैम में ऐरे का प्रारंभिक मेमोरी एड्रेस' : 'Starting memory location of the array in RAM' },
+          { name: 'w', desc: isHindi ? 'प्रति ऐरे तत्व बाइट्स आकार' : 'Size in bytes allocated per element (e.g. 4 bytes)' },
+          { name: 'Lr, Lc', desc: isHindi ? 'पंक्ति एवं कॉलम की निचली सीमाएं (Lower Bounds)' : 'Lower bounds for row and column indices' },
+          { name: 'N', desc: isHindi ? 'कुल कॉलम प्रति पंक्ति = (Ub - Lc + 1)' : 'Total columns per row = (Upper_Bound - Lc + 1)' }
         ]
       },
       codeExample: {
         language: 'C',
-        code: '// Reference implementation\n#include <stdio.h>\n\nint main() {\n    printf("Engineering derivation validated\\n");\n    return 0;\n}'
+        code: `// C Pointer Arithmetic Implementation\n#include <stdio.h>\n\nint main() {\n    int arr[3][4] = {{10, 20, 30, 40}, {50, 60, 70, 80}, {90, 100, 110, 120}};\n    int *ptr = &arr[0][0];\n    printf("Address of arr[2][1] = %p\\n", (void*)(ptr + (2 * 4 + 1)));\n    return 0;\n}`
       },
       examQuestions: [
         {
-          q: isHindi ? 'Q1. इस टॉपिक का मुख्य इंजीनियरिंग औचित्य समझाइए।' : 'Q1. Explain the primary engineering rationale for this topic.',
-          ans: isHindi ? 'यह एल्गोरिदम निश्चित निष्पादन समय (execution time) सुनिश्चित करता है और मेमोरी सीमाओं को संतुष्ट करता है।' : 'This algorithm guarantees deterministic execution time and satisfies strict memory boundary constraints for high-throughput computing.'
+          q: isHindi ? 'Q1. 2D ऐरे के लिए Row-Major और Column-Major ऑर्डरिंग में क्या अंतर है?' : 'Q1. Explain the fundamental difference between Row-Major and Column-Major ordering in 2D arrays.',
+          ans: isHindi ? 'Row-major में तत्व पंक्ति-दर-पंक्ति संग्रहीत होते हैं (C/C++), जबकि Column-major में कॉलम-दर-कॉलम (FORTRAN/MATLAB)।' : 'In Row-Major, consecutive elements of a row reside next to each other in memory (C/C++). In Column-Major, columns are stored sequentially (FORTRAN/MATLAB).'
         }
       ]
     };
@@ -826,7 +1042,7 @@ class BeengineerApp {
 
     if (titleEl) titleEl.textContent = `${chapter.code}: ${chTitle}`;
     if (subtitleEl) subtitleEl.textContent = content.heroSubtitle || chSubtitle;
-    if (weightageEl) weightageEl.textContent = `${isHindi ? 'अंक भार' : 'Weightage'}: ${chapter.weightage}`;
+    if (weightageEl) weightageEl.textContent = `${isHindi ? 'अंक भार' : 'Weightage'}: ${chapter.weightage || '6-8 Marks'}`;
 
     // Doubt solver button prefill
     const askDoubtBtn = document.getElementById('notes-ask-doubt-btn');
@@ -836,10 +1052,10 @@ class BeengineerApp {
 
     // Topics list
     const topicsListEl = document.getElementById('notes-topics-list');
-    if (topicsListEl) {
+    if (topicsListEl && Array.isArray(chapter.topics)) {
       topicsListEl.innerHTML = chapter.topics.map((t, idx) => {
         const topicId = `${sub.id}_u${unit.id}_c${chapter.id}_t${idx}`;
-        const isDone = window.appState.isTopicCompleted(topicId);
+        const isDone = window.appState ? window.appState.isTopicCompleted(topicId) : false;
         return `
           <label class="flex items-center justify-between p-2.5 sm:p-3 rounded-xl bg-surface-lowest border border-outline-variant/30 hover:bg-surface-low cursor-pointer transition-all">
             <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -851,11 +1067,12 @@ class BeengineerApp {
         `;
       }).join('');
 
-      // Bind topic checkboxes
       topicsListEl.querySelectorAll('.topic-checkbox').forEach(cb => {
         cb.addEventListener('change', (e) => {
           const tid = e.target.getAttribute('data-topic-id');
-          window.appState.toggleTopicComplete(tid);
+          if (window.appState) {
+            window.appState.toggleTopicComplete(tid);
+          }
           this.renderTopicNotes(subjectId, unitId, chapterId);
         });
       });
@@ -881,7 +1098,7 @@ class BeengineerApp {
             ${content.formula.code}
           </div>
           <div class="pt-1 flex flex-col gap-1 text-xs sm:text-sm text-on-surface-variant leading-relaxed">
-            ${content.formula.variables.map(v => `<p><strong class="text-on-surface">${v.name}:</strong> ${v.desc}</p>`).join('')}
+            ${(content.formula.variables || []).map(v => `<p><strong class="text-on-surface">${v.name}:</strong> ${v.desc}</p>`).join('')}
           </div>
         </div>
       `;
@@ -915,7 +1132,7 @@ class BeengineerApp {
     if (examContainer && content.examQuestions) {
       const verifiedSolutionText = isHindi ? 'सत्यापित समाधान:' : 'Verified Solution:';
 
-      examContainer.innerHTML = content.examQuestions.map((eq, i) => `
+      examContainer.innerHTML = content.examQuestions.map(eq => `
         <div class="bg-surface-lowest rounded-2xl p-4 sm:p-5 shadow-sm border border-outline-variant/30 flex flex-col gap-2">
           <h4 class="font-display text-xs sm:text-sm text-on-surface font-bold">${eq.q}</h4>
           <div class="bg-surface-low p-3 rounded-xl text-xs sm:text-sm text-on-surface-variant leading-relaxed">
@@ -947,40 +1164,10 @@ class BeengineerApp {
     const inputField = document.getElementById('doubt-solver-input');
     const sendBtn = document.getElementById('doubt-solver-send-btn');
     const clearBtn = document.getElementById('doubt-solver-clear-btn');
-    const suggestedChipsContainer = document.getElementById('doubt-solver-suggested-chips');
-    const isHindi = (window.appState.getState().language || 'en') === 'hi';
+    const isHindi = window.appState ? (window.appState.getState().language || 'en') === 'hi' : false;
 
-    // Render suggested query pills with SVG icons (no emojis)
-    if (suggestedChipsContainer) {
-      const queries = isHindi ? [
-        '2D Row-Major Array मेमोरी एड्रेस कैसे निकालें?',
-        'AVL ट्री के 4 रोटेशन कौन से हैं?',
-        'Infix से Postfix रूपांतरण Stack से समझाएं',
-        'QuickSort का समय जटिलता (Time Complexity) विश्लेषण',
-        'Cayley-Hamilton प्रमेय क्या है?'
-      ] : window.DOUBT_SOLVER.suggestedQueries;
-
-      suggestedChipsContainer.innerHTML = queries.map(sq => `
-        <button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-lowest hover:bg-surface-container border border-outline-variant/30 text-xs font-semibold text-primary transition-all whitespace-nowrap suggested-prompt-btn shrink-0" data-query="${sq}">
-          <span class="material-symbols-outlined text-[15px] text-primary">bolt</span>
-          <span>${sq}</span>
-        </button>
-      `).join('');
-
-      suggestedChipsContainer.querySelectorAll('.suggested-prompt-btn').forEach(b => {
-        b.onclick = () => {
-          const q = b.getAttribute('data-query');
-          if (inputField) {
-            inputField.value = q;
-            this.sendDoubtSolverMessage(q);
-          }
-        };
-      });
-    }
-
-    // Function to render chat messages from state
     const renderMessages = () => {
-      if (!messagesContainer) return;
+      if (!messagesContainer || !window.appState) return;
       const history = window.appState.getState().chatHistory || [];
       const verifiedText = isHindi ? '• सत्यापित उत्तर' : '• Verified Solution';
       const copyText = isHindi ? 'कॉपी करें' : 'Copy';
@@ -1027,10 +1214,6 @@ class BeengineerApp {
                   <button class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface font-semibold transition-colors chat-copy-btn" data-content="${encodeURIComponent(msg.text + (msg.formula ? '\n' + msg.formula : ''))}">
                     <span class="material-symbols-outlined text-[14px]">content_copy</span><span>${copyText}</span>
                   </button>
-                  <div class="flex items-center gap-1 text-outline">
-                    <button class="p-1 rounded hover:bg-surface-container hover:text-primary transition-colors" title="Helpful"><span class="material-symbols-outlined text-[16px]">thumb_up</span></button>
-                    <button class="p-1 rounded hover:bg-surface-container hover:text-error transition-colors" title="Not helpful"><span class="material-symbols-outlined text-[16px]">thumb_down</span></button>
-                  </div>
                 </div>
               </div>
             </div>
@@ -1038,7 +1221,6 @@ class BeengineerApp {
         }
       }).join('');
 
-      // Bind chat copy buttons
       messagesContainer.querySelectorAll('.chat-copy-btn').forEach(btn => {
         btn.onclick = () => {
           const content = decodeURIComponent(btn.getAttribute('data-content'));
@@ -1050,19 +1232,16 @@ class BeengineerApp {
         };
       });
 
-      // Scroll messages to bottom
       messagesContainer.scrollTop = messagesContainer.scrollHeight;
     };
 
     renderMessages();
 
-    // Prefill query if provided in URL
     if (prefilledQuery && inputField) {
       inputField.value = decodeURIComponent(prefilledQuery);
       this.sendDoubtSolverMessage(inputField.value);
     }
 
-    // Send button event
     if (sendBtn && inputField) {
       sendBtn.onclick = () => {
         const val = inputField.value.trim();
@@ -1080,11 +1259,12 @@ class BeengineerApp {
       };
     }
 
-    // Clear chat button
     if (clearBtn) {
       clearBtn.onclick = () => {
         if (confirm(isHindi ? 'क्या आप इस बातचीत को साफ़ करना चाहते हैं?' : 'Clear your current Doubt Solver conversation?')) {
-          window.appState.clearChat();
+          if (window.appState) {
+            window.appState.clearChat();
+          }
           renderMessages();
         }
       };
@@ -1092,19 +1272,16 @@ class BeengineerApp {
   }
 
   sendDoubtSolverMessage(queryText) {
-    if (!queryText) return;
+    if (!queryText || !window.appState || !window.DOUBT_SOLVER) return;
 
-    // Add user message to state
     window.appState.addChatMessage({
       sender: 'user',
       text: queryText,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     });
 
-    // Re-render
     this.renderDoubtSolver();
 
-    // Generate AI response
     setTimeout(() => {
       const solution = window.DOUBT_SOLVER.solve(queryText);
       window.appState.addChatMessage({
@@ -1117,15 +1294,15 @@ class BeengineerApp {
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       });
       this.renderDoubtSolver();
-    }, 400);
+    }, 350);
   }
 
   /* -------------------------------------------------------------
      9. Student Profile View (Screen 16)
   ------------------------------------------------------------- */
   renderStudentProfile() {
-    const user = window.appState.getState().user;
-    const isHindi = (window.appState.getState().language || 'en') === 'hi';
+    const user = window.appState ? window.appState.getState().user : {};
+    const isHindi = window.appState ? (window.appState.getState().language || 'en') === 'hi' : false;
     const nameInput = document.getElementById('profile-name-input');
     const branchSelect = document.getElementById('profile-branch-select');
     const uniInput = document.getElementById('profile-university-input');
@@ -1135,11 +1312,11 @@ class BeengineerApp {
     const completedCountEl = document.getElementById('profile-completed-count');
 
     if (nameInput) nameInput.value = user.name || '';
-    if (branchSelect) branchSelect.value = user.branch || 'CSE';
-    if (uniInput) uniInput.value = user.university || 'State Technical University';
+    if (branchSelect) branchSelect.value = (user.branch || 'CSE').toUpperCase();
+    if (uniInput) uniInput.value = user.university || 'Technical University';
     if (cgpaInput) cgpaInput.value = user.targetCgpa || 8.5;
 
-    const completedTopics = window.appState.getState().completedTopics || [];
+    const completedTopics = window.appState ? (window.appState.getState().completedTopics || []) : [];
     if (completedCountEl) {
       completedCountEl.textContent = isHindi 
         ? `${completedTopics.length} टॉपिक्स पूरे किए` 
@@ -1149,7 +1326,6 @@ class BeengineerApp {
     let selectedYear = user.year || 1;
     let selectedSem = user.semester || 1;
 
-    // Year buttons
     const updateYearButtons = () => {
       document.querySelectorAll('.profile-year-btn').forEach(btn => {
         const y = parseInt(btn.getAttribute('data-year'), 10);
@@ -1160,7 +1336,6 @@ class BeengineerApp {
         }
       });
 
-      // Update Sem options for the selected year
       if (semContainer) {
         const semA = (selectedYear - 1) * 2 + 1;
         const semB = (selectedYear - 1) * 2 + 2;
@@ -1194,18 +1369,20 @@ class BeengineerApp {
 
     updateYearButtons();
 
-    // Save profile changes
     if (saveBtn) {
       saveBtn.onclick = () => {
         const updated = {
           name: nameInput ? nameInput.value.trim() : user.name,
           branch: branchSelect ? branchSelect.value : user.branch,
-          year: selectedYear,
-          semester: selectedSem,
+          year: `year-${selectedYear}`,
+          sem: `sem-${selectedSem}`,
           university: uniInput ? uniInput.value.trim() : user.university,
           targetCgpa: cgpaInput ? parseFloat(cgpaInput.value) : user.targetCgpa
         };
-        window.appState.updateUser(updated);
+        if (window.appState) {
+          window.appState.saveUser(updated);
+        }
+        this.fetchCurriculum(updated.branch, updated.year, updated.sem);
         alert(isHindi ? 'विद्यार्थी प्रोफाइल सफलतापूर्वक अपडेट हो गई!' : 'Student profile successfully updated!');
       };
     }
@@ -1215,10 +1392,9 @@ class BeengineerApp {
      10. Preferences & Settings View (Screen 17)
   ------------------------------------------------------------- */
   renderSettings() {
-    const currentTheme = window.appState.getState().theme || 'light';
-    const currentLang = window.appState.getState().language || 'en';
+    const currentTheme = window.appState ? (window.appState.getState().theme || 'light') : 'light';
+    const currentLang = window.appState ? (window.appState.getState().language || 'en') : 'en';
 
-    // 1. Theme Option Highlights
     document.querySelectorAll('.theme-option-btn').forEach(btn => {
       const t = btn.getAttribute('data-theme');
       if (t === currentTheme) {
@@ -1228,12 +1404,13 @@ class BeengineerApp {
       }
 
       btn.onclick = () => {
-        window.appState.setTheme(t);
+        if (window.appState) {
+          window.appState.setTheme(t);
+        }
         this.renderSettings();
       };
     });
 
-    // 2. Language Option Highlights (English vs हिन्दी)
     document.querySelectorAll('.language-option-btn').forEach(btn => {
       const lang = btn.getAttribute('data-lang');
       const checkIcon = btn.querySelector(`.lang-check-${lang}`);
@@ -1247,18 +1424,18 @@ class BeengineerApp {
       }
 
       btn.onclick = () => {
-        window.appState.setLanguage(lang);
+        if (window.appState) {
+          window.appState.setLanguage(lang);
+        }
       };
     });
 
-    // 3. Reset onboarding demo button
     const resetBtn = document.getElementById('settings-reset-demo-btn');
     if (resetBtn) {
       resetBtn.onclick = () => {
         const isHindi = currentLang === 'hi';
         if (confirm(isHindi ? 'अपनी प्रोफाइल रीसेट करें और ऑनबोर्डिंग दोबारा चलाएं?' : 'Reset your profile and replay the onboarding wizard?')) {
-          window.appState.setOnboarded(false);
-          window.location.hash = '#splash';
+          this.previewNewUserOnboardingState();
         }
       };
     }
@@ -1279,52 +1456,54 @@ class BeengineerApp {
     }
 
     const results = [];
-    const isHindi = (window.appState.getState().language || 'en') === 'hi';
+    const isHindi = window.appState ? (window.appState.getState().language || 'en') === 'hi' : false;
 
-    // Search subjects, units, chapters
-    for (const sub of window.SYLLABUS_DATA.subjects) {
-      const subName = window.I18N ? window.I18N.getSubjectName(sub) : sub.name;
-      if (sub.name.toLowerCase().includes(q) || sub.code.toLowerCase().includes(q) || subName.toLowerCase().includes(q)) {
-        results.push({ 
-          type: isHindi ? 'विषय (Subject)' : 'Subject', 
-          title: `${sub.code} — ${subName}`, 
-          link: `#units?subject=${sub.id}`, 
-          icon: 'menu_book' 
-        });
-      }
-      for (const unit of sub.units) {
-        const uName = window.I18N ? window.I18N.getUnitName(sub.id, unit) : `Unit ${unit.unitNum}: ${unit.name}`;
-        if (unit.name.toLowerCase().includes(q) || unit.description.toLowerCase().includes(q) || uName.toLowerCase().includes(q)) {
+    if (window.SYLLABUS_DATA && Array.isArray(window.SYLLABUS_DATA.subjects)) {
+      for (const sub of window.SYLLABUS_DATA.subjects) {
+        const subName = window.I18N ? window.I18N.getSubjectName(sub) : sub.name;
+        if (sub.name.toLowerCase().includes(q) || sub.code.toLowerCase().includes(q) || subName.toLowerCase().includes(q)) {
           results.push({ 
-            type: isHindi ? 'यूनिट (Unit)' : 'Unit', 
-            title: uName, 
-            link: `#chapters?subject=${sub.id}&unit=${unit.id}`, 
-            icon: 'folder' 
+            type: isHindi ? 'विषय (Subject)' : 'Subject', 
+            title: `${sub.code} — ${subName}`, 
+            link: `#units?subject=${sub.id}`, 
+            icon: 'menu_book' 
           });
         }
-        for (const ch of unit.chapters) {
-          const chTitle = window.I18N ? window.I18N.getChapterTitle(sub.id, unit.id, ch) : ch.title;
-          if (ch.title.toLowerCase().includes(q) || ch.summary.toLowerCase().includes(q) || chTitle.toLowerCase().includes(q)) {
+        for (const unit of (sub.units || [])) {
+          const uName = window.I18N ? window.I18N.getUnitName(sub.id, unit) : `Unit ${unit.unitNum}: ${unit.name}`;
+          if (unit.name.toLowerCase().includes(q) || (unit.description && unit.description.toLowerCase().includes(q)) || uName.toLowerCase().includes(q)) {
             results.push({ 
-              type: isHindi ? 'चैप्टर एवं नोट्स' : 'Chapter & Notes', 
-              title: `${ch.code}: ${chTitle}`, 
-              link: `#notes?subject=${sub.id}&unit=${unit.id}&chapter=${ch.id}`, 
-              icon: 'article' 
+              type: isHindi ? 'यूनिट (Unit)' : 'Unit', 
+              title: uName, 
+              link: `#chapters?subject=${sub.id}&unit=${unit.id}`, 
+              icon: 'folder' 
             });
+          }
+          for (const ch of (unit.chapters || [])) {
+            const chTitle = window.I18N ? window.I18N.getChapterTitle(sub.id, unit.id, ch) : ch.title;
+            if (ch.title.toLowerCase().includes(q) || (ch.summary && ch.summary.toLowerCase().includes(q)) || chTitle.toLowerCase().includes(q)) {
+              results.push({ 
+                type: isHindi ? 'चैप्टर एवं नोट्स' : 'Chapter & Notes', 
+                title: `${ch.code}: ${chTitle}`, 
+                link: `#notes?subject=${sub.id}&unit=${unit.id}&chapter=${ch.id}`, 
+                icon: 'article' 
+              });
+            }
           }
         }
       }
     }
 
-    // Also check doubt solver formulas
-    for (const item of window.DOUBT_SOLVER.knowledgeBase) {
-      if (item.title.toLowerCase().includes(q) || item.keywords.some(k => k.includes(q))) {
-        results.push({ 
-          type: isHindi ? 'AI फॉर्मूला समाधान' : 'AI Formula Solution', 
-          title: item.title, 
-          link: `#doubt-solver?q=${encodeURIComponent(item.title)}`, 
-          icon: 'functions' 
-        });
+    if (window.DOUBT_SOLVER && Array.isArray(window.DOUBT_SOLVER.knowledgeBase)) {
+      for (const item of window.DOUBT_SOLVER.knowledgeBase) {
+        if (item.title.toLowerCase().includes(q) || item.keywords.some(k => k.includes(q))) {
+          results.push({ 
+            type: isHindi ? 'AI फॉर्मूला समाधान' : 'AI Formula Solution', 
+            title: item.title, 
+            link: `#doubt-solver?q=${encodeURIComponent(item.title)}`, 
+            icon: 'functions' 
+          });
+        }
       }
     }
 
@@ -1359,3 +1538,10 @@ class BeengineerApp {
 
 // Instantiate global app coordinator
 window.beengineerApp = new BeengineerApp();
+
+// Helper hook exposed globally as requested
+window.fetchCurriculum = (branch, year, sem) => {
+  if (window.beengineerApp) {
+    return window.beengineerApp.fetchCurriculum(branch, year, sem);
+  }
+};

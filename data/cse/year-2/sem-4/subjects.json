@@ -1,0 +1,70 @@
+[
+  {
+    "id": "cs204",
+    "code": "CS-204",
+    "name": "Operating Systems",
+    "branch": "CSE",
+    "year": 2,
+    "semester": 4,
+    "credits": 4,
+    "totalModules": 14,
+    "color": "primary",
+    "description": "Process scheduling, IPC, Semaphores, Deadlocks (Banker's Algorithm), Virtual memory paging, and Page replacement algorithms.",
+    "icon": "desktop_windows",
+    "units": [
+      {
+        "id": 1,
+        "unitNum": "01",
+        "name": "Process Synchronization & Deadlock Mitigation",
+        "description": "Critical section problem, Peterson solution, Semaphores, Mutexes, and Banker's Safety Algorithm.",
+        "chaptersCount": 6,
+        "marksWeightage": "18 Marks",
+        "chapters": [
+          {
+            "id": 1,
+            "code": "CH-01",
+            "title": "Banker's Safety & Resource Request Algorithm",
+            "duration": "18 min read",
+            "weightage": "10 Marks",
+            "summary": "Step-by-step matrix calculation for Allocation, Max, and Need matrices with safe sequences.",
+            "topics": ["Need Matrix Derivation", "Safety Sequence Verification", "Resource Request Feasibility", "Deadlock Prevention vs Avoidance"]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cs205",
+    "code": "CS-205",
+    "name": "Design & Analysis of Algorithms",
+    "branch": "CSE",
+    "year": 2,
+    "semester": 4,
+    "credits": 4,
+    "totalModules": 12,
+    "color": "secondary",
+    "description": "Greedy strategies, Dynamic Programming (0/1 Knapsack, LCS), Graph traversals (Dijkstra, Bellman-Ford), and NP-Completeness.",
+    "icon": "hub",
+    "units": [
+      {
+        "id": 1,
+        "unitNum": "01",
+        "name": "Dynamic Programming & Optimization Paradigms",
+        "description": "Optimal substructure, overlapping subproblems, Longest Common Subsequence, and Matrix Chain Multiplication.",
+        "chaptersCount": 6,
+        "marksWeightage": "18 Marks",
+        "chapters": [
+          {
+            "id": 1,
+            "code": "CH-01",
+            "title": "0/1 Knapsack & Matrix Chain Multiplication",
+            "duration": "22 min read",
+            "weightage": "10 Marks",
+            "summary": "Table formulation, recurrence relations, and step-by-step backtracking.",
+            "topics": ["0/1 Knapsack DP Table Construction", "Matrix Chain Parenthesization", "Longest Common Subsequence (LCS)", "Floyd-Warshall All-Pairs Shortest Path"]
+          }
+        ]
+      }
+    ]
+  }
+]

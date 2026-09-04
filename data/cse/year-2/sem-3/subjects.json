@@ -1,0 +1,70 @@
+[
+  {
+    "id": "cs201",
+    "code": "CS-201",
+    "name": "Database Management Systems",
+    "branch": "CSE",
+    "year": 2,
+    "semester": 3,
+    "credits": 4,
+    "totalModules": 14,
+    "color": "primary",
+    "description": "Relational algebra, SQL, Normalization (1NF to BCNF), Transaction processing, ACID properties, and Concurrency control.",
+    "icon": "database",
+    "units": [
+      {
+        "id": 1,
+        "unitNum": "01",
+        "name": "Relational Model & Normalization",
+        "description": "ER modeling, functional dependencies, 1NF, 2NF, 3NF, and BCNF decomposition algorithms.",
+        "chaptersCount": 6,
+        "marksWeightage": "18 Marks",
+        "chapters": [
+          {
+            "id": 1,
+            "code": "CH-01",
+            "title": "Functional Dependencies & BCNF Decomposition",
+            "duration": "20 min read",
+            "weightage": "10 Marks",
+            "summary": "Closure of attribute sets, candidate keys finding algorithms, and lossless join decomposition.",
+            "topics": ["Attribute Closure Algorithm", "Candidate Key Finder", "3NF vs BCNF Synthesis", "Lossless Join Testing"]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cs202",
+    "code": "CS-202",
+    "name": "Computer Organization & Architecture",
+    "branch": "CSE",
+    "year": 2,
+    "semester": 3,
+    "credits": 4,
+    "totalModules": 12,
+    "color": "secondary",
+    "description": "Instruction set architectures, CPU datapath, Pipelining, Cache memory mapping, and Virtual memory.",
+    "icon": "memory",
+    "units": [
+      {
+        "id": 1,
+        "unitNum": "01",
+        "name": "Pipelining & Cache Memory Systems",
+        "description": "Pipeline hazards (Structural, Data, Control), Direct, Associative, and Set-Associative cache mapping.",
+        "chaptersCount": 5,
+        "marksWeightage": "16 Marks",
+        "chapters": [
+          {
+            "id": 1,
+            "code": "CH-01",
+            "title": "Cache Memory Address Mapping & Hit Ratio",
+            "duration": "18 min read",
+            "weightage": "8 Marks",
+            "summary": "Tag, Set, and Word offset calculations for Direct and Set-Associative caches.",
+            "topics": ["Direct Mapping Formula", "Set-Associative Address Breakdown", "Cache Miss Penalties", "Replacement Policies (LRU/FIFO)"]
+          }
+        ]
+      }
+    ]
+  }
+]

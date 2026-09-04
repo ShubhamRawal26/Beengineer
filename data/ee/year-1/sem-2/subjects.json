@@ -1,0 +1,36 @@
+[
+  {
+    "id": "ee102",
+    "code": "EE-102",
+    "name": "Signals & Systems",
+    "branch": "EE",
+    "year": 1,
+    "semester": 2,
+    "credits": 4,
+    "totalModules": 14,
+    "color": "primary",
+    "description": "Continuous & Discrete time signals, LTI systems, Convolution integral, Fourier transform, and Z-Transform.",
+    "icon": "graphic_eq",
+    "units": [
+      {
+        "id": 1,
+        "unitNum": "01",
+        "name": "LTI Systems & Convolution Integral",
+        "description": "Linearity, Time-invariance, Causality, Stability, and Graphical convolution evaluation.",
+        "chaptersCount": 6,
+        "marksWeightage": "16 Marks",
+        "chapters": [
+          {
+            "id": 1,
+            "code": "CH-01",
+            "title": "Continuous Time Convolution & Impulse Response",
+            "duration": "20 min read",
+            "weightage": "10 Marks",
+            "summary": "Mathematical derivation of convolution integral, commutative/distributive properties, and stability tests.",
+            "topics": ["LTI Properties & Impulse Response", "Continuous Time Convolution Integral", "BIBO Stability Criterion", "Fourier Transform Duality"]
+          }
+        ]
+      }
+    ]
+  }
+]

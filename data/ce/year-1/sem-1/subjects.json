@@ -1,0 +1,36 @@
+[
+  {
+    "id": "ce101",
+    "code": "CE-101",
+    "name": "Engineering Mechanics & Statics",
+    "branch": "CE",
+    "year": 1,
+    "semester": 1,
+    "credits": 4,
+    "totalModules": 12,
+    "color": "primary",
+    "description": "Coplanar force systems, friction, truss analysis (method of joints/sections), centroid, moment of inertia, and shear force / bending moment.",
+    "icon": "domain",
+    "units": [
+      {
+        "id": 1,
+        "unitNum": "01",
+        "name": "Statics of Particles & Rigid Bodies",
+        "description": "Free body diagrams, Lami's theorem, equilibrium equations, and support reactions.",
+        "chaptersCount": 5,
+        "marksWeightage": "16 Marks",
+        "chapters": [
+          {
+            "id": 1,
+            "code": "CH-01",
+            "title": "Equilibrium of Coplanar Force Systems",
+            "duration": "16 min read",
+            "weightage": "8 Marks",
+            "summary": "Resultant forces, Varignon's theorem, Lami's theorem, and beam support reaction calculations.",
+            "topics": ["Free Body Diagrams", "Varignons Theorem", "Lamis Theorem", "Support Reactions for Simply Supported Beams"]
+          }
+        ]
+      }
+    ]
+  }
+]

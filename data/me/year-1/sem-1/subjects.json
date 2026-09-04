@@ -1,0 +1,70 @@
+[
+  {
+    "id": "me101",
+    "code": "ME-101",
+    "name": "Engineering Thermodynamics",
+    "branch": "ME",
+    "year": 1,
+    "semester": 1,
+    "credits": 4,
+    "totalModules": 12,
+    "color": "primary",
+    "description": "First and Second Laws of Thermodynamics, Carnot cycle, Entropy, Pure substance property tables, and Gas Power cycles.",
+    "icon": "precision_manufacturing",
+    "units": [
+      {
+        "id": 1,
+        "unitNum": "01",
+        "name": "First Law of Thermodynamics & Energy Transfer",
+        "description": "Closed and open systems, work transfer, heat transfer, and steady flow energy equations (SFEE).",
+        "chaptersCount": 6,
+        "marksWeightage": "16 Marks",
+        "chapters": [
+          {
+            "id": 1,
+            "code": "CH-01",
+            "title": "Fundamental Concepts & SFEE Derivations",
+            "duration": "18 min read",
+            "weightage": "8 Marks",
+            "summary": "State, path and point functions, quasi-static processes, and first law energy balance.",
+            "topics": ["System & Boundary Definitions", "Work & Heat Interactions", "SFEE Derivation & Nozzle Applications", "P-V and T-S Diagrams"]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ma102",
+    "code": "MA-102",
+    "name": "Engineering Mathematics I",
+    "branch": "ME",
+    "year": 1,
+    "semester": 1,
+    "credits": 4,
+    "totalModules": 18,
+    "color": "secondary",
+    "description": "Calculus, Taylor series, Linear Algebra, Matrix Eigenvalues, Multiple Integrals, and Vector Calculus.",
+    "icon": "calculate",
+    "units": [
+      {
+        "id": 1,
+        "unitNum": "01",
+        "name": "Differential Calculus & Infinite Series",
+        "description": "Rolle's theorem, Mean Value Theorems, Taylor and Maclaurin expansions, Indeterminate forms.",
+        "chaptersCount": 6,
+        "marksWeightage": "16 Marks",
+        "chapters": [
+          {
+            "id": 101,
+            "code": "CH-01",
+            "title": "Mean Value Theorems & Series Expansion",
+            "duration": "18 min read",
+            "weightage": "8 Marks",
+            "summary": "Lagrange's Mean Value Theorem, Cauchy's MVT, Taylor Series approximation for engineering models.",
+            "topics": ["Rolls Theorem", "Lagrange Mean Value Theorem", "Taylors Theorem & Remainder", "Maclaurin Expansions"]
+          }
+        ]
+      }
+    ]
+  }
+]

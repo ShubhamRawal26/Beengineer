@@ -1,0 +1,36 @@
+[
+  {
+    "id": "ce102",
+    "code": "CE-102",
+    "name": "Fluid Mechanics & Hydraulics",
+    "branch": "CE",
+    "year": 1,
+    "semester": 2,
+    "credits": 4,
+    "totalModules": 14,
+    "color": "primary",
+    "description": "Fluid statics, Bernoulli's equation, pipe flow friction (Darcy-Weisbach), and open channel flow.",
+    "icon": "water_drop",
+    "units": [
+      {
+        "id": 1,
+        "unitNum": "01",
+        "name": "Fluid Statics & Bernoulli's Equation",
+        "description": "Pascal's law, hydrostatic pressure on submerged surfaces, Bernoulli's energy equation derivations.",
+        "chaptersCount": 5,
+        "marksWeightage": "16 Marks",
+        "chapters": [
+          {
+            "id": 1,
+            "code": "CH-01",
+            "title": "Bernoulli's Theorem & Venturimeter Equations",
+            "duration": "18 min read",
+            "weightage": "8 Marks",
+            "summary": "Euler's equation of motion integration, discharge coefficient, and pitot tube velocity formulas.",
+            "topics": ["Eulers Equation Integration", "Bernoullis Energy Balance", "Venturimeter Flow Measurement", "HGL and TEL Hydraulic Gradients"]
+          }
+        ]
+      }
+    ]
+  }
+]

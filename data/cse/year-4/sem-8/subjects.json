@@ -1,0 +1,36 @@
+[
+  {
+    "id": "cs408",
+    "code": "CS-408",
+    "name": "Cybersecurity & Cryptography",
+    "branch": "CSE",
+    "year": 4,
+    "semester": 8,
+    "credits": 4,
+    "totalModules": 12,
+    "color": "primary",
+    "description": "Symmetric/Asymmetric encryption (AES, RSA), Diffie-Hellman Key Exchange, SHA hashing, and Zero-Trust architectures.",
+    "icon": "security",
+    "units": [
+      {
+        "id": 1,
+        "unitNum": "01",
+        "name": "Public Key Cryptography & Key Exchange",
+        "description": "RSA algorithm mathematical proof, Euler's totient function, and Diffie-Hellman key exchange.",
+        "chaptersCount": 5,
+        "marksWeightage": "18 Marks",
+        "chapters": [
+          {
+            "id": 1,
+            "code": "CH-01",
+            "title": "RSA Algorithm & Diffie-Hellman Mathematical Proofs",
+            "duration": "20 min read",
+            "weightage": "10 Marks",
+            "summary": "Prime generation, modular multiplicative inverse, encryption/decryption keys, and discrete logarithm problem.",
+            "topics": ["Eulers Totient Function", "RSA Key Generation & Mathematical Proof", "Diffie-Hellman Key Exchange Mechanics", "Digital Signatures & SHA-256 Hashing"]
+          }
+        ]
+      }
+    ]
+  }
+]

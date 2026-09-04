@@ -1,0 +1,70 @@
+[
+  {
+    "id": "cs401",
+    "code": "CS-401",
+    "name": "Artificial Intelligence & Machine Learning",
+    "branch": "CSE",
+    "year": 4,
+    "semester": 7,
+    "credits": 4,
+    "totalModules": 14,
+    "color": "primary",
+    "description": "Heuristic search (A*, Minimax), Supervised learning, Neural networks, Backpropagation, and Reinforcement learning.",
+    "icon": "psychology",
+    "units": [
+      {
+        "id": 1,
+        "unitNum": "01",
+        "name": "Heuristic Search & Backpropagation",
+        "description": "A* algorithm, admissible heuristics, Multi-layer Perceptrons, and Gradient Descent optimization.",
+        "chaptersCount": 6,
+        "marksWeightage": "18 Marks",
+        "chapters": [
+          {
+            "id": 1,
+            "code": "CH-01",
+            "title": "A* Search Algorithm & Admissibility Proofs",
+            "duration": "18 min read",
+            "weightage": "10 Marks",
+            "summary": "f(n) = g(n) + h(n) evaluation, open/closed sets, and tree vs graph search optimality proofs.",
+            "topics": ["A* Algorithm Step-by-Step", "Admissible & Consistent Heuristics", "Gradient Descent & Learning Rate", "Backpropagation Weight Updates"]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cs402",
+    "code": "CS-402",
+    "name": "Cloud Computing & Distributed Systems",
+    "branch": "CSE",
+    "year": 4,
+    "semester": 7,
+    "credits": 3,
+    "totalModules": 10,
+    "color": "secondary",
+    "description": "Virtualization, Docker/Kubernetes, CAP theorem, Paxos/Raft consensus, and Microservice architectures.",
+    "icon": "cloud",
+    "units": [
+      {
+        "id": 1,
+        "unitNum": "01",
+        "name": "Distributed Consensus & CAP Theorem",
+        "description": "Consistency, Availability, Partition tolerance trade-offs, and Raft leader election protocols.",
+        "chaptersCount": 4,
+        "marksWeightage": "14 Marks",
+        "chapters": [
+          {
+            "id": 1,
+            "code": "CH-01",
+            "title": "CAP Theorem & Raft Consensus Algorithm",
+            "duration": "16 min read",
+            "weightage": "8 Marks",
+            "summary": "Leader election, log replication, and split-brain resolution mechanisms in distributed clusters.",
+            "topics": ["CAP Theorem Real-World Tradeoffs", "Raft Leader Election Protocol", "Log Replication & Commit Index", "Kubernetes Pod Orchestration"]
+          }
+        ]
+      }
+    ]
+  }
+]
