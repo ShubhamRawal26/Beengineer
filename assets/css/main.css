@@ -55,11 +55,18 @@
 html, body {
   margin: 0;
   padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
   font-family: var(--font-sans);
   background-color: var(--color-surface);
   color: var(--color-on-surface);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
 }
 
 h1, h2, h3, h4, .font-display {
@@ -104,11 +111,13 @@ h1, h2, h3, h4, .font-display {
   background-color: var(--color-surface-low);
   border-left: 3px solid var(--color-primary-container);
   border-radius: 0.5rem;
-  padding: 0.875rem 1rem;
+  padding: 0.75rem 1rem;
   font-family: var(--font-mono);
   font-size: 0.875rem;
+  line-height: 1.5;
   color: var(--color-primary);
   overflow-x: auto;
+  word-break: break-word;
 }
 
 .dark .formula-block {
@@ -143,23 +152,38 @@ h1, h2, h3, h4, .font-display {
   background-color: #2563eb !important;
   color: #ffffff !important;
   font-weight: 600 !important;
-  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25) !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25) !important;
 }
 
 .nav-item-active .material-symbols-outlined {
   color: #ffffff !important;
 }
 
-/* Hide / Show View Utility */
+/* Hide / Show View Utility - Ensuring Flex layout and gap rules work properly */
 .app-view {
   display: none;
   opacity: 0;
-  transition: opacity 0.2s ease-in-out;
+  transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .app-view.active-view {
-  display: block;
+  display: flex !important;
+  flex-direction: column !important;
   opacity: 1;
+}
+
+/* Card hover and elevation enhancements */
+.card-academic {
+  background-color: var(--color-surface-lowest);
+  border: 1px solid var(--color-outline-variant);
+  border-color: rgba(195, 198, 215, 0.45);
+  border-radius: 1rem;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-academic:hover {
+  border-color: rgba(37, 99, 235, 0.4);
+  box-shadow: 0 10px 25px -5px rgba(0, 74, 198, 0.08), 0 8px 10px -6px rgba(0, 74, 198, 0.04);
 }
 
 /* Chat bubble styling */
@@ -177,9 +201,17 @@ h1, h2, h3, h4, .font-display {
 }
 
 /* Line clamp */
+.line-clamp-1 {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
 .line-clamp-2 {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+

@@ -26,14 +26,33 @@ class BEngineerApp {
   }
 
   bindGlobalEvents() {
-    // Sidebar toggle for mobile
-    const toggleBtn = document.getElementById('sidebar-toggle-btn');
     const sidebar = document.getElementById('app-sidebar');
-    if (toggleBtn && sidebar) {
-      toggleBtn.addEventListener('click', () => {
-        sidebar.classList.toggle('-translate-x-full');
+    const backdrop = document.getElementById('mobile-sidebar-backdrop');
+    const openBtn = document.getElementById('mobile-menu-open-btn');
+    const closeBtn = document.getElementById('sidebar-close-btn');
+
+    const openSidebar = () => {
+      if (sidebar) sidebar.classList.remove('-translate-x-full');
+      if (backdrop) backdrop.classList.remove('hidden');
+    };
+
+    const closeSidebar = () => {
+      if (sidebar) sidebar.classList.add('-translate-x-full');
+      if (backdrop) backdrop.classList.add('hidden');
+    };
+
+    if (openBtn) openBtn.addEventListener('click', openSidebar);
+    if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
+    if (backdrop) backdrop.addEventListener('click', closeSidebar);
+
+    // Auto-close sidebar on mobile when navigating
+    document.querySelectorAll('.nav-link').forEach(link => {
+      link.addEventListener('click', () => {
+        if (window.innerWidth < 768) {
+          closeSidebar();
+        }
       });
-    }
+    });
 
     // Global search inputs
     const searchInputs = document.querySelectorAll('.global-search-input');
@@ -44,6 +63,8 @@ class BEngineerApp {
           const q = e.target.value.trim();
           if (q) {
             window.location.hash = `#doubt-solver?q=${encodeURIComponent(q)}`;
+            const dd = document.getElementById('global-search-dropdown');
+            if (dd) dd.classList.add('hidden');
           }
         }
       });
@@ -184,7 +205,7 @@ class BEngineerApp {
   updateGlobalUI(state) {
     const user = state.user || {};
     const name = user.name || 'Engineer';
-    const branchName = user.branchName || 'Computer Science & Engineering';
+    const branch = user.branch || 'CSE';
     const year = user.year || 1;
     const sem = user.semester || 1;
 
@@ -194,13 +215,13 @@ class BEngineerApp {
 
     // Update Track badges
     document.querySelectorAll('.user-track-text').forEach(el => {
-      el.textContent = `${user.branch || 'CSE'} • Year ${year} • Sem ${sem}`;
+      el.textContent = `${branch} • Year ${year} • Sem ${sem}`;
     });
 
     // Update Sidebar footer
     const sidebarFooter = document.getElementById('sidebar-academic-tag');
     if (sidebarFooter) {
-      sidebarFooter.textContent = `${user.branch || 'Computer Science'} • Sem ${this.romanize(sem)}`;
+      sidebarFooter.textContent = `${branch} • Sem ${this.romanize(sem)}`;
     }
   }
 
@@ -218,7 +239,7 @@ class BEngineerApp {
       if (statusLabel) {
         statusLabel.textContent = 'Welcome, Engineer';
       }
-    }, 1800);
+    }, 1600);
 
     setTimeout(() => {
       const state = window.appState.getState();
@@ -227,7 +248,7 @@ class BEngineerApp {
       } else {
         window.location.hash = '#home';
       }
-    }, 2600);
+    }, 2400);
   }
 
   /* -------------------------------------------------------------
@@ -269,7 +290,7 @@ class BEngineerApp {
               <span class="material-symbols-outlined text-blue-600 text-2xl">school</span>
               <div>
                 <div class="text-sm font-semibold text-slate-900">Semester ${sem1}</div>
-                <div class="text-xs text-slate-500">Odd Semester Curriculum & Labs</div>
+                <div class="text-[11px] sm:text-xs text-slate-500">Odd Semester Curriculum & Labs</div>
               </div>
             </div>
             <input type="radio" name="onboarding-sem" value="${sem1}" checked class="w-4 h-4 text-blue-600">
@@ -279,7 +300,7 @@ class BEngineerApp {
               <span class="material-symbols-outlined text-indigo-600 text-2xl">menu_book</span>
               <div>
                 <div class="text-sm font-semibold text-slate-900">Semester ${sem2}</div>
-                <div class="text-xs text-slate-500">Even Semester Curriculum & Projects</div>
+                <div class="text-[11px] sm:text-xs text-slate-500">Even Semester Curriculum & Projects</div>
               </div>
             </div>
             <input type="radio" name="onboarding-sem" value="${sem2}" class="w-4 h-4 text-blue-600">
@@ -433,26 +454,32 @@ class BEngineerApp {
       const subjects = window.SYLLABUS_DATA.subjects;
       homeSubjectsGrid.innerHTML = subjects.map(sub => {
         const isCs = sub.color === 'primary';
-        const colorClass = isCs ? 'text-primary bg-surface-container-low' : 'text-secondary bg-surface-container-low';
-        const hoverClass = isCs ? 'group-hover:bg-primary-container group-hover:text-on-primary' : 'group-hover:bg-secondary-container group-hover:text-on-secondary-container';
+        const colorClass = isCs ? 'text-primary bg-blue-50 border-blue-100' : 'text-secondary bg-purple-50 border-purple-100';
+        const hoverClass = isCs ? 'group-hover:bg-primary-container group-hover:text-white' : 'group-hover:bg-secondary-container group-hover:text-white';
         return `
-          <a href="#units?subject=${sub.id}" class="group relative flex flex-col justify-between p-space-lg rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-all border border-outline-variant/30 hover:border-primary-container/40">
-            <div class="flex flex-col gap-space-md">
-              <div class="w-12 h-12 rounded-lg ${colorClass} ${hoverClass} flex items-center justify-center transition-colors">
-                <span class="material-symbols-outlined text-[24px]">${sub.icon}</span>
-              </div>
-              <div class="flex flex-col gap-space-2xs">
-                <div class="flex items-center justify-between">
-                  <span class="font-label-sm text-label-sm ${isCs ? 'text-primary' : 'text-secondary'} font-semibold uppercase tracking-wider">${sub.code}</span>
-                  <span class="font-label-sm text-label-sm text-outline font-medium">${isNewUser ? 'Not started' : 'In Progress'}</span>
+          <a href="#units?subject=${sub.id}" class="group relative flex flex-col justify-between p-6 sm:p-7 rounded-2xl bg-surface-lowest shadow-sm hover:shadow-lg transition-all duration-200 border border-outline-variant/40 hover:border-primary-container/50 hover:-translate-y-1 min-h-[270px]">
+            <div class="flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 rounded-2xl border ${colorClass} ${hoverClass} flex items-center justify-center transition-all shrink-0 shadow-xs">
+                  <span class="material-symbols-outlined text-[24px]">${sub.icon}</span>
                 </div>
-                <h3 class="font-headline-sm text-headline-sm text-on-surface tracking-tight group-hover:text-primary transition-colors font-bold">${sub.name}</h3>
-                <p class="font-body-sm text-body-sm text-outline line-clamp-2">${sub.description}</p>
+                <span class="text-[11px] text-outline font-semibold px-2.5 py-1 rounded-full bg-surface-low border border-outline-variant/30">${isNewUser ? 'Not started' : 'In Progress'}</span>
               </div>
+              <div class="mb-2">
+                <span class="text-xs font-extrabold ${isCs ? 'text-primary' : 'text-secondary'} uppercase tracking-wider">${sub.code}</span>
+                <h3 class="font-display text-base sm:text-lg font-bold text-on-surface tracking-tight group-hover:text-primary transition-colors mt-1 leading-snug line-clamp-1">${sub.name}</h3>
+              </div>
+              <p class="text-xs text-outline line-clamp-2 leading-relaxed mb-6">${sub.description}</p>
             </div>
-            <div class="pt-space-md flex items-center justify-between text-outline group-hover:text-primary transition-colors font-title-sm text-title-sm">
-              <span class="font-label-sm text-label-sm text-tertiary">${sub.totalModules} Modules</span>
-              <span class="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-all">arrow_forward</span>
+            <div class="pt-4 mt-auto border-t border-outline-variant/20 flex items-center justify-between text-outline group-hover:text-primary transition-colors text-xs font-semibold">
+              <span class="text-tertiary flex items-center gap-1.5 font-medium">
+                <span class="w-1.5 h-1.5 rounded-full ${isCs ? 'bg-primary' : 'bg-secondary'}"></span>
+                <span>${sub.totalModules} Modules</span>
+              </span>
+              <span class="inline-flex items-center gap-1 text-primary group-hover:translate-x-1 transition-transform">
+                <span>Explore</span>
+                <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </span>
             </div>
           </a>
         `;
@@ -469,25 +496,25 @@ class BEngineerApp {
 
     const subjects = window.SYLLABUS_DATA.subjects;
     container.innerHTML = subjects.map(sub => `
-      <div class="rounded-xl bg-surface-container-lowest p-space-lg shadow-sm border border-outline-variant/30 hover:border-primary-container/40 transition-all flex flex-col md:flex-row md:items-center justify-between gap-space-md group">
-        <div class="flex items-start gap-space-md">
-          <div class="w-14 h-14 rounded-xl bg-primary-fixed text-primary flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-[28px]">${sub.icon}</span>
+      <div class="rounded-2xl bg-surface-lowest p-4 sm:p-6 shadow-sm border border-outline-variant/30 hover:border-primary-container/40 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 group">
+        <div class="flex items-start gap-3 sm:gap-4">
+          <div class="w-12 h-12 rounded-xl bg-primary-fixed text-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[24px] sm:text-[26px]">${sub.icon}</span>
           </div>
           <div>
             <div class="flex items-center gap-2 mb-1 flex-wrap">
-              <span class="px-2 py-0.5 rounded bg-primary-fixed text-on-primary-fixed font-label-sm font-bold">${sub.code}</span>
-              <span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-label-sm">${sub.units.length} Units • ${sub.credits} Credits</span>
-              <span class="px-2 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed font-label-sm">University Core</span>
+              <span class="px-2 py-0.5 rounded bg-primary-fixed text-on-primary-fixed text-[11px] font-bold">${sub.code}</span>
+              <span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant text-[11px] font-medium">${sub.units.length} Units • ${sub.credits} Credits</span>
+              <span class="px-2 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed text-[11px] font-semibold">University Core</span>
             </div>
-            <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold group-hover:text-primary transition-colors">${sub.name}</h2>
-            <p class="font-body-sm text-body-sm text-outline mt-1 max-w-2xl">${sub.description}</p>
+            <h2 class="font-display text-base sm:text-lg font-bold text-on-surface group-hover:text-primary transition-colors">${sub.name}</h2>
+            <p class="text-xs sm:text-sm text-outline mt-0.5 max-w-2xl leading-relaxed">${sub.description}</p>
           </div>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <a href="#units?subject=${sub.id}" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-primary-container text-on-primary hover:bg-primary transition-colors font-title-sm text-title-sm shadow-sm">
+        <div class="flex items-center gap-2 shrink-0 self-start md:self-auto">
+          <a href="#units?subject=${sub.id}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-container text-white hover:bg-primary transition-colors text-xs sm:text-sm font-semibold shadow-sm">
             <span>Explore Units</span>
-            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+            <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
           </a>
         </div>
       </div>
@@ -510,29 +537,29 @@ class BEngineerApp {
 
     if (listContainer) {
       listContainer.innerHTML = sub.units.map(unit => `
-        <div class="rounded-xl bg-surface-container-lowest p-space-lg shadow-sm border border-outline-variant/30 hover:border-primary-container/40 transition-all flex flex-col md:flex-row md:items-center justify-between gap-space-md group">
-          <div class="flex items-start gap-space-md">
-            <div class="w-12 h-12 rounded-xl bg-primary-fixed flex items-center justify-center text-primary font-headline-sm font-bold shrink-0">
+        <div class="rounded-2xl bg-surface-lowest p-4 sm:p-6 shadow-sm border border-outline-variant/30 hover:border-primary-container/40 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 group">
+          <div class="flex items-start gap-3 sm:gap-4">
+            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-primary-fixed flex items-center justify-center text-primary font-display text-base sm:text-lg font-bold shrink-0">
               ${unit.unitNum}
             </div>
             <div>
               <div class="flex items-center gap-2 mb-1 flex-wrap">
-                <span class="font-label-sm text-label-sm uppercase font-bold tracking-wider text-primary">Unit ${unit.unitNum}</span>
-                <span class="text-outline-variant text-[12px]">•</span>
-                <span class="font-body-sm text-body-sm text-outline">${unit.chaptersCount} Chapters • ${unit.marksWeightage}</span>
+                <span class="text-[11px] uppercase font-bold tracking-wider text-primary">Unit ${unit.unitNum}</span>
+                <span class="text-outline-variant text-[11px]">•</span>
+                <span class="text-xs text-outline">${unit.chaptersCount} Chapters • ${unit.marksWeightage}</span>
               </div>
-              <h2 class="font-headline-sm text-headline-sm text-on-surface font-semibold group-hover:text-primary transition-colors">${unit.name}</h2>
-              <p class="font-body-sm text-body-sm text-outline mt-0.5">${unit.description}</p>
+              <h2 class="font-display text-base sm:text-lg font-bold text-on-surface group-hover:text-primary transition-colors">${unit.name}</h2>
+              <p class="text-xs sm:text-sm text-outline mt-0.5 leading-relaxed">${unit.description}</p>
             </div>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <a href="#chapters?subject=${sub.id}&unit=${unit.id}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-surface-container-low text-on-surface hover:bg-surface-container transition-colors font-title-sm text-title-sm">
-              <span class="material-symbols-outlined text-[18px]">list</span>
+          <div class="flex items-center gap-2 shrink-0 self-start md:self-auto flex-wrap">
+            <a href="#chapters?subject=${sub.id}&unit=${unit.id}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface-low text-on-surface hover:bg-surface-container transition-colors text-xs font-semibold">
+              <span class="material-symbols-outlined text-[16px]">list</span>
               <span>View Chapters</span>
             </a>
-            <a href="#notes?subject=${sub.id}&unit=${unit.id}&chapter=${unit.chapters[0] ? unit.chapters[0].id : 1}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary-container text-on-primary hover:bg-primary transition-colors font-title-sm text-title-sm shadow-sm">
+            <a href="#notes?subject=${sub.id}&unit=${unit.id}&chapter=${unit.chapters[0] ? unit.chapters[0].id : 1}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-container text-white hover:bg-primary transition-colors text-xs font-semibold shadow-sm">
               <span>Study Now</span>
-              <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
             </a>
           </div>
         </div>
@@ -560,22 +587,22 @@ class BEngineerApp {
 
     if (chaptersContainer) {
       chaptersContainer.innerHTML = unit.chapters.map(ch => `
-        <div class="rounded-xl bg-surface-container-lowest p-space-lg shadow-sm border border-outline-variant/30 hover:border-primary-container/40 transition-all flex flex-col gap-space-sm group">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-space-sm">
-            <div class="flex items-center gap-space-xs flex-wrap">
-              <span class="px-2 py-0.5 rounded bg-primary-fixed text-on-primary-fixed font-label-sm font-bold">${ch.code}</span>
-              <span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-label-sm font-medium">${ch.duration}</span>
-              <span class="px-2 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed font-label-sm font-semibold">${ch.weightage}</span>
+        <div class="rounded-2xl bg-surface-lowest p-4 sm:p-6 shadow-sm border border-outline-variant/30 hover:border-primary-container/40 transition-all flex flex-col gap-3 group">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded bg-primary-fixed text-on-primary-fixed text-[11px] font-bold">${ch.code}</span>
+              <span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant text-[11px] font-medium">${ch.duration}</span>
+              <span class="px-2 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed text-[11px] font-semibold">${ch.weightage}</span>
             </div>
-            <a href="#notes?subject=${sub.id}&unit=${unit.id}&chapter=${ch.id}" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-primary-container text-on-primary hover:bg-primary transition-colors font-title-sm text-title-sm self-start md:self-auto">
+            <a href="#notes?subject=${sub.id}&unit=${unit.id}&chapter=${ch.id}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-primary-container text-white hover:bg-primary transition-colors text-xs font-semibold self-start sm:self-auto">
               <span>Study Chapter</span>
-              <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
             </a>
           </div>
-          <h3 class="font-headline-sm text-headline-sm text-on-surface font-bold group-hover:text-primary transition-colors">${ch.title}</h3>
-          <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">${ch.summary}</p>
-          <div class="pt-space-xs flex flex-wrap gap-2">
-            ${ch.topics.map(t => `<span class="px-2.5 py-1 rounded-full bg-surface-container-low text-outline font-label-sm">• ${t}</span>`).join('')}
+          <h3 class="font-display text-base sm:text-lg font-bold text-on-surface group-hover:text-primary transition-colors">${ch.title}</h3>
+          <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">${ch.summary}</p>
+          <div class="pt-1 flex flex-wrap gap-1.5 sm:gap-2">
+            ${ch.topics.map(t => `<span class="px-2.5 py-0.5 rounded-full bg-surface-low text-outline text-[11px] font-medium">• ${t}</span>`).join('')}
           </div>
         </div>
       `).join('');
@@ -644,12 +671,12 @@ class BEngineerApp {
         const topicId = `${sub.id}_u${unit.id}_c${chapter.id}_t${idx}`;
         const isDone = window.appState.isTopicCompleted(topicId);
         return `
-          <label class="flex items-center justify-between p-3 rounded-xl bg-surface-container-lowest border border-outline-variant/30 hover:bg-surface-container-low cursor-pointer transition-all">
-            <div class="flex items-center gap-3">
-              <input type="checkbox" ${isDone ? 'checked' : ''} class="w-4 h-4 text-primary rounded focus:ring-primary topic-checkbox" data-topic-id="${topicId}">
-              <span class="font-body-md text-body-md ${isDone ? 'line-through text-outline' : 'text-on-surface'}">${t}</span>
+          <label class="flex items-center justify-between p-2.5 sm:p-3 rounded-xl bg-surface-lowest border border-outline-variant/30 hover:bg-surface-low cursor-pointer transition-all">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+              <input type="checkbox" ${isDone ? 'checked' : ''} class="w-4 h-4 text-primary rounded focus:ring-primary topic-checkbox shrink-0" data-topic-id="${topicId}">
+              <span class="text-xs sm:text-sm font-medium ${isDone ? 'line-through text-outline' : 'text-on-surface'} truncate">${t}</span>
             </div>
-            <span class="material-symbols-outlined text-[18px] text-outline">verified</span>
+            <span class="material-symbols-outlined text-[18px] text-outline shrink-0">verified</span>
           </label>
         `;
       }).join('');
@@ -668,21 +695,21 @@ class BEngineerApp {
     const formulaContainer = document.getElementById('notes-formula-container');
     if (formulaContainer && content.formula) {
       formulaContainer.innerHTML = `
-        <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-outline-variant/30 flex flex-col gap-space-sm">
-          <div class="flex items-center justify-between">
-            <h3 class="font-headline-sm text-headline-sm text-on-surface font-bold flex items-center gap-2">
-              <span class="material-symbols-outlined text-primary text-[20px]">functions</span>
-              ${content.formula.title}
+        <div class="bg-surface-lowest rounded-2xl p-5 sm:p-6 shadow-sm border border-outline-variant/30 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-display text-sm sm:text-base font-bold text-on-surface flex items-center gap-2">
+              <span class="material-symbols-outlined text-primary text-[18px]">functions</span>
+              <span>${content.formula.title}</span>
             </h3>
-            <button class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-sm copy-btn" data-copy="${content.formula.code}">
-              <span class="material-symbols-outlined text-[15px]">content_copy</span>
+            <button class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-low hover:bg-surface-container text-on-surface-variant text-xs font-semibold copy-btn" data-copy="${content.formula.code}">
+              <span class="material-symbols-outlined text-[14px]">content_copy</span>
               <span>Copy</span>
             </button>
           </div>
-          <div class="formula-block font-mono font-bold text-[15px]">
+          <div class="formula-block font-mono font-bold text-xs sm:text-sm">
             ${content.formula.code}
           </div>
-          <div class="pt-space-2xs flex flex-col gap-1 text-body-sm text-on-surface-variant">
+          <div class="pt-1 flex flex-col gap-1 text-xs sm:text-sm text-on-surface-variant leading-relaxed">
             ${content.formula.variables.map(v => `<p><strong class="text-on-surface">${v.name}:</strong> ${v.desc}</p>`).join('')}
           </div>
         </div>
@@ -693,18 +720,18 @@ class BEngineerApp {
     const codeContainer = document.getElementById('notes-code-container');
     if (codeContainer && content.codeExample) {
       codeContainer.innerHTML = `
-        <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-outline-variant/30 flex flex-col gap-space-sm">
-          <div class="flex items-center justify-between">
-            <span class="font-title-sm text-title-sm text-on-surface font-semibold flex items-center gap-2">
+        <div class="bg-surface-lowest rounded-2xl p-5 sm:p-6 shadow-sm border border-outline-variant/30 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-display text-xs sm:text-sm text-on-surface font-bold flex items-center gap-2">
               <span class="material-symbols-outlined text-primary text-[18px]">terminal</span>
-              ${content.codeExample.language} Implementation Blueprint
+              <span>${content.codeExample.language} Implementation Blueprint</span>
             </span>
-            <button class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-sm copy-btn" data-copy="${encodeURIComponent(content.codeExample.code)}">
-              <span class="material-symbols-outlined text-[15px]">content_copy</span>
+            <button class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-low hover:bg-surface-container text-on-surface-variant text-xs font-semibold copy-btn" data-copy="${encodeURIComponent(content.codeExample.code)}">
+              <span class="material-symbols-outlined text-[14px]">content_copy</span>
               <span>Copy Code</span>
             </button>
           </div>
-          <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-sm font-mono overflow-x-auto"><code>${content.codeExample.code}</code></pre>
+          <pre class="bg-slate-900 text-slate-100 p-3.5 sm:p-4 rounded-xl text-xs sm:text-sm font-mono overflow-x-auto"><code>${content.codeExample.code}</code></pre>
         </div>
       `;
     }
@@ -713,10 +740,10 @@ class BEngineerApp {
     const examContainer = document.getElementById('notes-exam-container');
     if (examContainer && content.examQuestions) {
       examContainer.innerHTML = content.examQuestions.map((eq, i) => `
-        <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-outline-variant/30 flex flex-col gap-2">
-          <h4 class="font-title-sm text-title-sm text-on-surface font-bold">${eq.q}</h4>
-          <div class="bg-surface-container-low p-3.5 rounded-lg text-body-sm text-on-surface-variant leading-relaxed">
-            <strong class="text-primary">Verified Solution:</strong> ${eq.ans}
+        <div class="bg-surface-lowest rounded-2xl p-4 sm:p-5 shadow-sm border border-outline-variant/30 flex flex-col gap-2">
+          <h4 class="font-display text-xs sm:text-sm text-on-surface font-bold">${eq.q}</h4>
+          <div class="bg-surface-low p-3 rounded-xl text-xs sm:text-sm text-on-surface-variant leading-relaxed">
+            <strong class="text-primary font-semibold">Verified Solution:</strong> ${eq.ans}
           </div>
         </div>
       `).join('');
@@ -729,7 +756,7 @@ class BEngineerApp {
         const text = raw.startsWith('%') ? decodeURIComponent(raw) : raw;
         navigator.clipboard.writeText(text).then(() => {
           const original = btn.innerHTML;
-          btn.innerHTML = '<span class="material-symbols-outlined text-[15px] text-green-600">check</span><span>Copied!</span>';
+          btn.innerHTML = '<span class="material-symbols-outlined text-[14px] text-green-600">check</span><span>Copied!</span>';
           setTimeout(() => btn.innerHTML = original, 2000);
         });
       };
@@ -749,7 +776,7 @@ class BEngineerApp {
     // Render suggested query pills
     if (suggestedChipsContainer) {
       suggestedChipsContainer.innerHTML = window.DOUBT_SOLVER.suggestedQueries.map(sq => `
-        <button class="px-3 py-1.5 rounded-full bg-surface-container-lowest hover:bg-surface-container border border-outline-variant/30 text-xs font-semibold text-primary transition-all whitespace-nowrap suggested-prompt-btn" data-query="${sq}">
+        <button class="px-3 py-1 rounded-full bg-surface-lowest hover:bg-surface-container border border-outline-variant/30 text-xs font-semibold text-primary transition-all whitespace-nowrap suggested-prompt-btn shrink-0">
           ⚡ ${sq}
         </button>
       `).join('');
@@ -773,8 +800,8 @@ class BEngineerApp {
         if (msg.sender === 'user') {
           return `
             <div class="flex justify-end w-full">
-              <div class="max-w-xl bg-primary text-on-primary rounded-2xl rounded-tr-none px-space-md py-space-sm shadow-sm">
-                <p class="font-body-md text-body-md leading-relaxed">${msg.text}</p>
+              <div class="max-w-[85%] sm:max-w-xl bg-primary text-on-primary rounded-2xl rounded-tr-none px-4 py-2.5 sm:py-3 shadow-sm">
+                <p class="text-xs sm:text-sm leading-relaxed">${msg.text}</p>
                 <span class="text-[10px] opacity-75 float-right mt-1">${msg.timestamp || 'Now'}</span>
               </div>
             </div>
@@ -782,40 +809,38 @@ class BEngineerApp {
         } else {
           return `
             <div class="flex justify-start w-full">
-              <div class="max-w-3xl w-full bg-surface-container-lowest rounded-2xl rounded-tl-none p-space-lg shadow-sm border border-outline-variant/30 flex flex-col gap-space-sm">
-                <div class="flex items-center gap-space-xs">
-                  <div class="w-6 h-6 rounded-md bg-primary-container text-on-primary flex items-center justify-center">
+              <div class="max-w-full sm:max-w-3xl w-full bg-surface-lowest rounded-2xl rounded-tl-none p-4 sm:p-5 shadow-sm border border-outline-variant/30 flex flex-col gap-3">
+                <div class="flex items-center gap-2">
+                  <div class="w-6 h-6 rounded-md bg-primary-container text-white flex items-center justify-center shrink-0">
                     <span class="material-symbols-outlined text-[16px]">verified</span>
                   </div>
-                  <span class="font-title-sm text-title-sm text-on-surface font-semibold">${msg.title || 'BEngineer Doubt Solver'}</span>
-                  <span class="text-outline text-label-sm">• Verified University Solution</span>
+                  <span class="font-display text-xs sm:text-sm text-on-surface font-bold">${msg.title || 'BEngineer Doubt Solver'}</span>
+                  <span class="text-outline text-[11px] hidden sm:inline">• Verified Solution</span>
                 </div>
-                <div class="font-body-md text-body-md text-on-surface-variant leading-relaxed flex flex-col gap-space-xs">
+                <div class="text-xs sm:text-sm text-on-surface-variant leading-relaxed flex flex-col gap-2">
                   <p>${msg.text}</p>
-                  ${msg.formula ? `<div class="formula-block font-mono font-bold my-1">${msg.formula}</div>` : ''}
+                  ${msg.formula ? `<div class="formula-block font-mono font-bold text-xs sm:text-sm my-0.5">${msg.formula}</div>` : ''}
                   ${msg.details ? `
-                    <ul class="list-none flex flex-col gap-1 text-body-sm text-on-surface-variant my-1">
+                    <ul class="list-none flex flex-col gap-1 text-xs text-on-surface-variant my-0.5">
                       ${msg.details.map(d => `<li class="flex items-center gap-2"><span class="text-outline">•</span><span>${d}</span></li>`).join('')}
                     </ul>
                   ` : ''}
                   ${msg.example ? `
-                    <div class="bg-surface-container-low p-space-sm rounded-xl flex flex-col gap-1.5 my-1">
-                      <span class="font-label-sm text-label-sm uppercase font-semibold text-outline tracking-wide">${msg.example.title || 'Step-by-Step Analysis'}</span>
-                      <div class="font-mono text-body-sm text-on-surface flex flex-col gap-1">
+                    <div class="bg-surface-low p-3 sm:p-3.5 rounded-xl flex flex-col gap-1 my-0.5">
+                      <span class="text-[11px] uppercase font-bold text-outline tracking-wider">${msg.example.title || 'Step-by-Step Analysis'}</span>
+                      <div class="font-mono text-xs text-on-surface flex flex-col gap-1">
                         ${(msg.example.steps || []).map(s => `<p>• ${s}</p>`).join('')}
                       </div>
                     </div>
                   ` : ''}
                 </div>
-                <div class="flex items-center justify-between pt-space-2xs border-t border-outline-variant/20">
-                  <div class="flex items-center gap-space-xs">
-                    <button class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface text-label-md font-label-md transition-colors chat-copy-btn" data-content="${encodeURIComponent(msg.text + (msg.formula ? '\n' + msg.formula : ''))}">
-                      <span class="material-symbols-outlined text-[15px]">content_copy</span>Copy Solution
-                    </button>
-                  </div>
+                <div class="flex items-center justify-between pt-2 border-t border-outline-variant/20 text-xs">
+                  <button class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface font-semibold transition-colors chat-copy-btn" data-content="${encodeURIComponent(msg.text + (msg.formula ? '\n' + msg.formula : ''))}">
+                    <span class="material-symbols-outlined text-[14px]">content_copy</span><span>Copy</span>
+                  </button>
                   <div class="flex items-center gap-1">
-                    <button class="p-1 rounded hover:bg-surface-container text-outline hover:text-primary transition-colors" title="Helpful"><span class="material-symbols-outlined text-[18px]">thumb_up</span></button>
-                    <button class="p-1 rounded hover:bg-surface-container text-outline hover:text-error transition-colors" title="Not helpful"><span class="material-symbols-outlined text-[18px]">thumb_down</span></button>
+                    <button class="p-1 rounded hover:bg-surface-container text-outline hover:text-primary transition-colors" title="Helpful"><span class="material-symbols-outlined text-[16px]">thumb_up</span></button>
+                    <button class="p-1 rounded hover:bg-surface-container text-outline hover:text-error transition-colors" title="Not helpful"><span class="material-symbols-outlined text-[16px]">thumb_down</span></button>
                   </div>
                 </div>
               </div>
@@ -830,7 +855,7 @@ class BEngineerApp {
           const text = decodeURIComponent(btn.getAttribute('data-content'));
           navigator.clipboard.writeText(text).then(() => {
             const original = btn.innerHTML;
-            btn.innerHTML = '<span class="material-symbols-outlined text-[15px] text-green-600">check</span>Copied!';
+            btn.innerHTML = '<span class="material-symbols-outlined text-[14px] text-green-600">check</span>Copied!';
             setTimeout(() => btn.innerHTML = original, 2000);
           });
         };
@@ -932,9 +957,9 @@ class BEngineerApp {
     document.querySelectorAll('.profile-year-btn').forEach(btn => {
       const y = parseInt(btn.getAttribute('data-year'), 10);
       if (y === user.year) {
-        btn.className = 'h-10 rounded-lg bg-primary-container text-on-primary font-semibold font-title-sm text-title-sm shadow-sm text-center profile-year-btn';
+        btn.className = 'profile-year-btn h-10 rounded-xl bg-primary-container text-white font-bold text-xs sm:text-sm shadow-sm text-center';
       } else {
-        btn.className = 'h-10 rounded-lg bg-surface-container-low border border-outline-variant/30 text-on-surface font-title-sm text-title-sm hover:bg-surface-container transition-all text-center profile-year-btn';
+        btn.className = 'profile-year-btn h-10 rounded-xl bg-surface-low border border-outline-variant/30 text-on-surface font-semibold text-xs sm:text-sm hover:bg-surface-container transition-all text-center';
       }
       btn.onclick = () => {
         window.appState.updateUser({ year: y });
@@ -948,11 +973,11 @@ class BEngineerApp {
       const sem1 = (user.year - 1) * 2 + 1;
       const sem2 = (user.year - 1) * 2 + 2;
       semContainer.innerHTML = `
-        <button type="button" class="h-10 rounded-lg ${user.semester === sem1 ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'bg-surface-container-low border border-outline-variant/30 text-on-surface hover:bg-surface-container'} font-title-sm text-title-sm flex items-center justify-center gap-space-xs transition-all profile-sem-toggle" data-sem="${sem1}">
+        <button type="button" class="h-10 rounded-xl ${user.semester === sem1 ? 'bg-primary-container text-white font-bold shadow-sm' : 'bg-surface-low border border-outline-variant/30 text-on-surface hover:bg-surface-container font-semibold'} text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all profile-sem-toggle" data-sem="${sem1}">
           ${user.semester === sem1 ? '<span class="material-symbols-outlined text-[16px]">check</span>' : ''}
           <span>Semester ${sem1}</span>
         </button>
-        <button type="button" class="h-10 rounded-lg ${user.semester === sem2 ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'bg-surface-container-low border border-outline-variant/30 text-on-surface hover:bg-surface-container'} font-title-sm text-title-sm flex items-center justify-center gap-space-xs transition-all profile-sem-toggle" data-sem="${sem2}">
+        <button type="button" class="h-10 rounded-xl ${user.semester === sem2 ? 'bg-primary-container text-white font-bold shadow-sm' : 'bg-surface-low border border-outline-variant/30 text-on-surface hover:bg-surface-container font-semibold'} text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all profile-sem-toggle" data-sem="${sem2}">
           ${user.semester === sem2 ? '<span class="material-symbols-outlined text-[16px]">check</span>' : ''}
           <span>Semester ${sem2}</span>
         </button>
@@ -1060,7 +1085,7 @@ class BEngineerApp {
 
     if (results.length === 0) {
       dropdown.innerHTML = `
-        <div class="p-4 text-center text-sm text-outline">
+        <div class="p-4 text-center text-xs sm:text-sm text-outline">
           No direct curriculum match found.
           <a href="#doubt-solver?q=${encodeURIComponent(query)}" class="text-primary font-semibold block mt-1 hover:underline">
             Ask BEngineer Doubt Solver for "${query}" →
@@ -1069,13 +1094,13 @@ class BEngineerApp {
       `;
     } else {
       dropdown.innerHTML = results.slice(0, 6).map(r => `
-        <a href="${r.link}" class="flex items-center gap-3 p-3 hover:bg-surface-container-low transition-colors border-b border-outline-variant/20 last:border-0">
-          <div class="w-7 h-7 rounded bg-primary-fixed text-primary flex items-center justify-center shrink-0">
+        <a href="${r.link}" class="flex items-center gap-3 p-3 hover:bg-surface-low transition-colors border-b border-outline-variant/20 last:border-0">
+          <div class="w-7 h-7 rounded-lg bg-primary-fixed text-primary flex items-center justify-center shrink-0">
             <span class="material-symbols-outlined text-[16px]">${r.icon}</span>
           </div>
           <div class="flex flex-col min-w-0">
-            <span class="text-xs text-primary font-bold uppercase tracking-wider">${r.type}</span>
-            <span class="text-sm font-semibold text-on-surface truncate">${r.title}</span>
+            <span class="text-[10px] text-primary font-bold uppercase tracking-wider">${r.type}</span>
+            <span class="text-xs sm:text-sm font-semibold text-on-surface truncate">${r.title}</span>
           </div>
         </a>
       `).join('');
