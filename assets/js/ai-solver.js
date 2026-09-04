@@ -1,5 +1,5 @@
 /**
- * BEngineer — AI Doubt Solver Knowledge & Response Engine
+ * Beengineer — AI Doubt Solver Knowledge & Response Engine
  * Provides verified academic engineering answers, step-by-step derivations, and interactive LaTeX-style solution formatting.
  */
 

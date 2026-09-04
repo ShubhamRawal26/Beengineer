@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BEngineer — The Precision Academic OS for Engineers</title>
+  <title>Beengineer — The Precision Academic OS for Engineers</title>
 
   <!-- Google Fonts: Space Grotesk, Inter, JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -11,54 +11,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            display: ['Space Grotesk', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            primary: {
-              DEFAULT: '#004ac6',
-              container: '#2563eb',
-              dark: '#1d4ed8',
-              fixed: '#dbe1ff',
-              'fixed-dim': '#b4c5ff',
-            },
-            secondary: {
-              DEFAULT: '#712ae2',
-              container: '#8a4cfc',
-              dark: '#6d28d9',
-              fixed: '#eaddff',
-            },
-            surface: {
-              DEFAULT: '#f8f9ff',
-              lowest: '#ffffff',
-              low: '#eff4ff',
-              container: '#e5eeff',
-              high: '#dce9ff',
-              highest: '#d3e4fe',
-            },
-            'on-surface': '#0b1c30',
-            'on-surface-variant': '#434655',
-            'on-primary': '#ffffff',
-            outline: '#737686',
-            'outline-variant': '#c3c6d7',
-            tertiary: '#4d556b',
-            error: '#ba1a1a',
-          }
-        }
-      }
-    };
-  </script>
+  <!-- Compiled Production Tailwind CSS -->
+  <link rel="stylesheet" href="./assets/css/tailwind.css" />
 
-  <!-- Core Stylesheet -->
+  <!-- Core Design System Stylesheet -->
   <link rel="stylesheet" href="./assets/css/main.css" />
 </head>
 <body class="bg-surface font-sans text-on-surface antialiased min-h-screen">
@@ -66,9 +22,9 @@
   <!-- =========================================================
        1. STANDALONE VIEW: SPLASH SCREEN (Screen 01)
   ========================================================= -->
-  <div id="splash-screen-view" class="standalone-view hidden fixed inset-0 z-50 bg-[#FAFCFF] flex flex-col items-center justify-center p-4 overflow-hidden">
+  <div id="splash-screen-view" class="standalone-view hidden fixed inset-0 z-50 bg-[#FAFCFF] dark:bg-[#0b1329] flex flex-col items-center justify-center p-4 overflow-hidden">
     <div class="absolute inset-0 bg-grid-subtle pointer-events-none"></div>
-    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[350px] sm:w-[600px] h-[350px] sm:h-[600px] bg-gradient-to-tr from-blue-100/40 via-violet-100/30 to-transparent rounded-full blur-3xl pointer-events-none -z-10"></div>
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[350px] sm:w-[600px] h-[350px] sm:h-[600px] bg-gradient-to-tr from-blue-100/40 via-violet-100/30 to-transparent dark:from-blue-900/20 dark:via-purple-900/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
     
     <main class="relative z-10 flex flex-col items-center justify-center w-full max-w-sm sm:max-w-md mx-auto text-center px-4">
       <!-- Logo and Wordmark -->
@@ -80,24 +36,24 @@
             <circle cx="17" cy="7" r="2" fill="currentColor" stroke="none" class="text-violet-200"></circle>
           </svg>
         </div>
-        <h1 class="font-display text-4xl sm:text-6xl font-bold tracking-tight text-slate-900 flex items-baseline">
-          <span class="bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-purple-600 font-extrabold">B</span><span>Engineer</span>
+        <h1 class="font-display text-4xl sm:text-6xl font-bold tracking-tight text-slate-900 dark:text-white flex items-baseline">
+          <span class="bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-purple-600 font-extrabold">Bee</span><span>ngineer</span>
         </h1>
       </div>
 
-      <!-- Loading Indicator -->
+      <!-- Loading Indicator with Real-Time Progress -->
       <div class="animate-loader mt-4 sm:mt-6 flex flex-col items-center w-full">
-        <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-blue-50/80 border border-blue-100 shadow-sm backdrop-blur-sm mb-5">
+        <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-blue-50/80 dark:bg-blue-950/60 border border-blue-100 dark:border-blue-900/50 shadow-sm backdrop-blur-sm mb-5">
           <span class="w-2 h-2 rounded-full bg-gradient-to-r from-blue-600 to-purple-600 animate-pulse"></span>
-          <span id="splash-status-label" class="text-xs sm:text-sm font-semibold tracking-wide bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-purple-600">Initializing Academic OS...</span>
+          <span id="splash-status-label" class="text-xs sm:text-sm font-semibold tracking-wide bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-purple-600">Initializing Beengineer Academic OS...</span>
         </div>
         <div class="w-full max-w-[260px] sm:max-w-[300px] flex flex-col items-center gap-2">
-          <div class="w-full h-1.5 bg-blue-100 rounded-full overflow-hidden p-0.5 border border-blue-200/50 shadow-inner">
-            <div class="h-full rounded-full bg-gradient-to-r from-blue-600 via-blue-500 to-purple-600 progress-fill shadow-sm"></div>
+          <div class="w-full h-2 bg-blue-100/70 dark:bg-slate-800 rounded-full overflow-hidden p-0.5 border border-blue-200/50 dark:border-slate-700 shadow-inner">
+            <div id="splash-progress-bar" class="h-full rounded-full bg-gradient-to-r from-blue-600 via-blue-500 to-purple-600 w-0 transition-all duration-300 shadow-sm"></div>
           </div>
           <div class="flex items-center justify-between w-full px-1">
-            <span class="text-[11px] font-medium text-slate-400">Preparing workspace...</span>
-            <span class="text-[11px] font-semibold text-blue-600">100%</span>
+            <span id="splash-subtext-label" class="text-[11px] font-medium text-slate-400 dark:text-slate-500">Preparing workspace...</span>
+            <span id="splash-pct-label" class="text-[11px] font-semibold text-blue-600 dark:text-blue-400">0%</span>
           </div>
         </div>
       </div>
@@ -107,28 +63,28 @@
   <!-- =========================================================
        2. STANDALONE VIEW: ONBOARDING MODAL WIZARD (Screens 02-08)
   ========================================================= -->
-  <div id="onboarding-wizard-view" class="standalone-view hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm overflow-y-auto">
-    <div class="w-full max-w-md bg-white border border-slate-200 rounded-2xl shadow-2xl p-6 sm:p-8 relative overflow-hidden my-auto">
+  <div id="onboarding-wizard-view" class="standalone-view hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm overflow-y-auto">
+    <div class="w-full max-w-md bg-surface-lowest border border-outline-variant/40 rounded-2xl shadow-2xl p-6 sm:p-8 relative overflow-hidden my-auto text-on-surface">
       <!-- Top Step & Progress Bar -->
       <div class="flex items-center justify-between mb-2">
-        <span id="onboarding-step-indicator" class="text-xs font-semibold text-slate-400 tracking-wider uppercase">Step 1 of 4</span>
-        <span id="onboarding-step-pct" class="text-xs font-bold text-blue-600">25%</span>
+        <span id="onboarding-step-indicator" class="text-xs font-semibold text-outline tracking-wider uppercase">Step 1 of 4</span>
+        <span id="onboarding-step-pct" class="text-xs font-bold text-primary">25%</span>
       </div>
-      <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mb-6">
+      <div class="w-full h-1.5 bg-surface-container rounded-full overflow-hidden mb-6">
         <div id="onboarding-progress-bar" class="h-full rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 transition-all duration-300 w-1/4"></div>
       </div>
 
       <!-- Step 1: What's your name? (Screen 02) -->
       <div id="onboarding-step-1" class="onboarding-step-container">
         <div class="mb-5 text-left">
-          <h2 class="font-display text-2xl font-bold text-slate-900 tracking-tight mb-1.5">What's your name?</h2>
-          <p class="text-xs sm:text-sm text-slate-500">Let's personalize your engineering learning experience.</p>
+          <h2 data-i18n="onboardingStep1Title" class="font-display text-2xl font-bold text-on-surface tracking-tight mb-1.5">What's your name?</h2>
+          <p data-i18n="onboardingStep1Desc" class="text-xs sm:text-sm text-tertiary">Let's personalize your engineering learning experience.</p>
         </div>
         <form id="onboarding-step-1-form" class="space-y-5 text-left">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2" for="onboarding-name-input">Full Name</label>
+            <label data-i18n="fullName" class="block text-xs font-semibold text-on-surface uppercase tracking-wider mb-2" for="onboarding-name-input">Full Name</label>
             <div class="relative">
-              <input id="onboarding-name-input" type="text" placeholder="Enter your name (e.g. Shubham Rawal)" autofocus class="w-full bg-white border border-slate-200 text-slate-900 placeholder-slate-400 rounded-xl px-4 py-3 text-sm sm:text-base font-medium focus:border-blue-600 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all" />
+              <input id="onboarding-name-input" type="text" placeholder="Enter your name (e.g. Shubham Rawal)" autofocus class="w-full bg-surface-low border border-outline-variant/40 text-on-surface placeholder:text-outline rounded-xl px-4 py-3 text-sm sm:text-base font-medium focus:border-blue-600 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all" />
               <div id="onboarding-name-check" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 text-blue-600">
                 <span class="material-symbols-outlined text-xl">check_circle</span>
               </div>
@@ -136,7 +92,7 @@
             <p id="onboarding-name-error" class="hidden text-xs text-rose-500 mt-1.5 font-medium">Please enter your name to proceed.</p>
           </div>
           <button type="submit" class="w-full py-3.5 px-5 rounded-xl font-semibold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-md shadow-blue-500/20 active:scale-[0.99] transition-all flex items-center justify-center gap-2 group cursor-pointer text-sm sm:text-base">
-            <span>Continue</span>
+            <span data-i18n="continue">Continue</span>
             <span class="material-symbols-outlined text-lg group-hover:translate-x-0.5 transition-transform">arrow_forward</span>
           </button>
         </form>
@@ -145,55 +101,57 @@
       <!-- Step 2: Choose Your Branch (Screen 03) -->
       <div id="onboarding-step-2" class="onboarding-step-container hidden">
         <div class="mb-5 text-left">
-          <h2 class="font-display text-2xl font-bold text-slate-900 tracking-tight mb-1">Choose Your Branch</h2>
-          <p class="text-xs sm:text-sm text-slate-500">Select your discipline to calibrate your curriculum.</p>
+          <h2 data-i18n="onboardingStep2Title" class="font-display text-2xl font-bold text-on-surface tracking-tight mb-1">Choose Your Branch</h2>
+          <p data-i18n="onboardingStep2Desc" class="text-xs sm:text-sm text-tertiary">Select your discipline to calibrate your curriculum.</p>
         </div>
         <div class="space-y-3 mb-6 text-left">
-          <label class="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/40 cursor-pointer transition-all group">
+          <label class="flex items-center justify-between p-3.5 rounded-xl border border-outline-variant/40 hover:border-blue-500 hover:bg-surface-low cursor-pointer transition-all group">
             <div class="flex items-center gap-3">
               <span class="material-symbols-outlined text-blue-600 text-2xl">computer</span>
               <div>
-                <div class="text-sm font-semibold text-slate-900 group-hover:text-blue-600">Computer Science & IT</div>
-                <div class="text-xs text-slate-500">Algorithms, Architecture & Systems</div>
+                <div class="text-sm font-semibold text-on-surface group-hover:text-blue-600">Computer Science & IT</div>
+                <div class="text-xs text-outline">Algorithms, Architecture & Systems</div>
               </div>
             </div>
             <input type="radio" name="onboarding-branch" value="CSE" data-name="Computer Science & Engineering" checked class="w-4 h-4 text-blue-600">
           </label>
-          <label class="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/40 cursor-pointer transition-all group">
+          <label class="flex items-center justify-between p-3.5 rounded-xl border border-outline-variant/40 hover:border-blue-500 hover:bg-surface-low cursor-pointer transition-all group">
             <div class="flex items-center gap-3">
               <span class="material-symbols-outlined text-indigo-600 text-2xl">bolt</span>
               <div>
-                <div class="text-sm font-semibold text-slate-900 group-hover:text-blue-600">Electrical & Electronics</div>
-                <div class="text-xs text-slate-500">Circuits, Signals & Power Systems</div>
+                <div class="text-sm font-semibold text-on-surface group-hover:text-blue-600">Electrical & Electronics</div>
+                <div class="text-xs text-outline">Circuits, Signals & Power Systems</div>
               </div>
             </div>
             <input type="radio" name="onboarding-branch" value="ECE" data-name="Electronics & Communication" class="w-4 h-4 text-blue-600">
           </label>
-          <label class="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/40 cursor-pointer transition-all group">
+          <label class="flex items-center justify-between p-3.5 rounded-xl border border-outline-variant/40 hover:border-blue-500 hover:bg-surface-low cursor-pointer transition-all group">
             <div class="flex items-center gap-3">
               <span class="material-symbols-outlined text-purple-600 text-2xl">precision_manufacturing</span>
               <div>
-                <div class="text-sm font-semibold text-slate-900 group-hover:text-blue-600">Mechanical Engineering</div>
-                <div class="text-xs text-slate-500">Thermodynamics, Robotics & Design</div>
+                <div class="text-sm font-semibold text-on-surface group-hover:text-blue-600">Mechanical Engineering</div>
+                <div class="text-xs text-outline">Thermodynamics, Robotics & Design</div>
               </div>
             </div>
             <input type="radio" name="onboarding-branch" value="MECH" data-name="Mechanical Engineering" class="w-4 h-4 text-blue-600">
           </label>
-          <label class="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/40 cursor-pointer transition-all group">
+          <label class="flex items-center justify-between p-3.5 rounded-xl border border-outline-variant/40 hover:border-blue-500 hover:bg-surface-low cursor-pointer transition-all group">
             <div class="flex items-center gap-3">
               <span class="material-symbols-outlined text-sky-600 text-2xl">domain</span>
               <div>
-                <div class="text-sm font-semibold text-slate-900 group-hover:text-blue-600">Civil & Infrastructure</div>
-                <div class="text-xs text-slate-500">Structures, Geotech & Surveying</div>
+                <div class="text-sm font-semibold text-on-surface group-hover:text-blue-600">Civil & Infrastructure</div>
+                <div class="text-xs text-outline">Structures, Geotech & Surveying</div>
               </div>
             </div>
             <input type="radio" name="onboarding-branch" value="CIVIL" data-name="Civil Engineering" class="w-4 h-4 text-blue-600">
           </label>
         </div>
         <div class="flex items-center gap-3">
-          <button type="button" class="onboarding-back-btn py-3 px-4 rounded-xl font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all text-sm">Back</button>
+          <button type="button" class="onboarding-back-btn py-3 px-4 rounded-xl font-medium text-tertiary hover:text-on-surface hover:bg-surface-low transition-all text-sm">
+            <span data-i18n="back">Back</span>
+          </button>
           <button id="onboarding-step-2-btn" type="button" class="flex-1 py-3.5 px-5 rounded-xl font-semibold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-md shadow-blue-500/20 active:scale-[0.99] transition-all flex items-center justify-center gap-2 group cursor-pointer text-sm sm:text-base">
-            <span>Continue</span>
+            <span data-i18n="continue">Continue</span>
             <span class="material-symbols-outlined text-lg group-hover:translate-x-0.5 transition-transform">arrow_forward</span>
           </button>
         </div>
@@ -202,55 +160,57 @@
       <!-- Step 3: Choose Your Year (Screen 04) -->
       <div id="onboarding-step-3" class="onboarding-step-container hidden">
         <div class="mb-5 text-left">
-          <h2 class="font-display text-2xl font-bold text-slate-900 tracking-tight mb-1">Choose Your Year</h2>
-          <p class="text-xs sm:text-sm text-slate-500">Which academic year are you currently studying?</p>
+          <h2 data-i18n="onboardingStep3Title" class="font-display text-2xl font-bold text-on-surface tracking-tight mb-1">Choose Your Year</h2>
+          <p data-i18n="onboardingStep3Desc" class="text-xs sm:text-sm text-tertiary">Which academic year are you currently studying?</p>
         </div>
         <div class="space-y-3 mb-6 text-left">
-          <label class="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/40 cursor-pointer transition-all group">
+          <label class="flex items-center justify-between p-3.5 rounded-xl border border-outline-variant/40 hover:border-blue-500 hover:bg-surface-low cursor-pointer transition-all group">
             <div class="flex items-center gap-3">
               <span class="material-symbols-outlined text-blue-600 text-2xl">looks_one</span>
               <div>
-                <div class="text-sm font-semibold text-slate-900 group-hover:text-blue-600">1st Year (Freshman)</div>
-                <div class="text-xs text-slate-500">Foundational Sciences & Engineering Math</div>
+                <div class="text-sm font-semibold text-on-surface group-hover:text-blue-600">1st Year (Freshman)</div>
+                <div class="text-xs text-outline">Foundational Sciences & Engineering Math</div>
               </div>
             </div>
             <input type="radio" name="onboarding-year" value="1" checked class="w-4 h-4 text-blue-600">
           </label>
-          <label class="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/40 cursor-pointer transition-all group">
+          <label class="flex items-center justify-between p-3.5 rounded-xl border border-outline-variant/40 hover:border-blue-500 hover:bg-surface-low cursor-pointer transition-all group">
             <div class="flex items-center gap-3">
               <span class="material-symbols-outlined text-indigo-600 text-2xl">looks_two</span>
               <div>
-                <div class="text-sm font-semibold text-slate-900 group-hover:text-blue-600">2nd Year (Sophomore)</div>
-                <div class="text-xs text-slate-500">Core Discipline Subjects & Labs</div>
+                <div class="text-sm font-semibold text-on-surface group-hover:text-blue-600">2nd Year (Sophomore)</div>
+                <div class="text-xs text-outline">Core Discipline Subjects & Labs</div>
               </div>
             </div>
             <input type="radio" name="onboarding-year" value="2" class="w-4 h-4 text-blue-600">
           </label>
-          <label class="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/40 cursor-pointer transition-all group">
+          <label class="flex items-center justify-between p-3.5 rounded-xl border border-outline-variant/40 hover:border-blue-500 hover:bg-surface-low cursor-pointer transition-all group">
             <div class="flex items-center gap-3">
               <span class="material-symbols-outlined text-purple-600 text-2xl">looks_3</span>
               <div>
-                <div class="text-sm font-semibold text-slate-900 group-hover:text-blue-600">3rd Year (Junior)</div>
-                <div class="text-xs text-slate-500">Advanced Specializations & Projects</div>
+                <div class="text-sm font-semibold text-on-surface group-hover:text-blue-600">3rd Year (Junior)</div>
+                <div class="text-xs text-outline">Advanced Specializations & Projects</div>
               </div>
             </div>
             <input type="radio" name="onboarding-year" value="3" class="w-4 h-4 text-blue-600">
           </label>
-          <label class="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/40 cursor-pointer transition-all group">
+          <label class="flex items-center justify-between p-3.5 rounded-xl border border-outline-variant/40 hover:border-blue-500 hover:bg-surface-low cursor-pointer transition-all group">
             <div class="flex items-center gap-3">
               <span class="material-symbols-outlined text-amber-600 text-2xl">looks_4</span>
               <div>
-                <div class="text-sm font-semibold text-slate-900 group-hover:text-blue-600">4th Year (Senior)</div>
-                <div class="text-xs text-slate-500">Capstone, Electives & Placements</div>
+                <div class="text-sm font-semibold text-on-surface group-hover:text-blue-600">4th Year (Senior)</div>
+                <div class="text-xs text-outline">Capstone, Electives & Placements</div>
               </div>
             </div>
             <input type="radio" name="onboarding-year" value="4" class="w-4 h-4 text-blue-600">
           </label>
         </div>
         <div class="flex items-center gap-3">
-          <button type="button" class="onboarding-back-btn py-3 px-4 rounded-xl font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all text-sm">Back</button>
+          <button type="button" class="onboarding-back-btn py-3 px-4 rounded-xl font-medium text-tertiary hover:text-on-surface hover:bg-surface-low transition-all text-sm">
+            <span data-i18n="back">Back</span>
+          </button>
           <button id="onboarding-step-3-btn" type="button" class="flex-1 py-3.5 px-5 rounded-xl font-semibold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-md shadow-blue-500/20 active:scale-[0.99] transition-all flex items-center justify-center gap-2 group cursor-pointer text-sm sm:text-base">
-            <span>Continue</span>
+            <span data-i18n="continue">Continue</span>
             <span class="material-symbols-outlined text-lg group-hover:translate-x-0.5 transition-transform">arrow_forward</span>
           </button>
         </div>
@@ -259,21 +219,23 @@
       <!-- Step 4: Choose Your Semester (Screens 05-08) -->
       <div id="onboarding-step-4" class="onboarding-step-container hidden">
         <div class="mb-5 text-left">
-          <h2 class="font-display text-2xl font-bold text-slate-900 tracking-tight mb-1">Choose Your Semester</h2>
-          <p class="text-xs sm:text-sm text-slate-500">Pick your active term to finalize your syllabus.</p>
+          <h2 data-i18n="onboardingStep4Title" class="font-display text-2xl font-bold text-on-surface tracking-tight mb-1">Choose Your Semester</h2>
+          <p data-i18n="onboardingStep4Desc" class="text-xs sm:text-sm text-tertiary">Pick your active term to finalize your syllabus.</p>
         </div>
         <div class="space-y-3 mb-6 text-left">
-          <label id="sem-choice-a" class="flex items-center justify-between p-4 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/40 cursor-pointer transition-all">
+          <label id="sem-choice-a" class="flex items-center justify-between p-4 rounded-xl border border-outline-variant/40 hover:border-blue-500 hover:bg-surface-low cursor-pointer transition-all">
             <!-- Dynamic Semester 1 / 3 / 5 / 7 -->
           </label>
-          <label id="sem-choice-b" class="flex items-center justify-between p-4 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/40 cursor-pointer transition-all">
+          <label id="sem-choice-b" class="flex items-center justify-between p-4 rounded-xl border border-outline-variant/40 hover:border-blue-500 hover:bg-surface-low cursor-pointer transition-all">
             <!-- Dynamic Semester 2 / 4 / 6 / 8 -->
           </label>
         </div>
         <div class="flex items-center gap-3">
-          <button type="button" class="onboarding-back-btn py-3 px-4 rounded-xl font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all text-sm">Back</button>
+          <button type="button" class="onboarding-back-btn py-3 px-4 rounded-xl font-medium text-tertiary hover:text-on-surface hover:bg-surface-low transition-all text-sm">
+            <span data-i18n="back">Back</span>
+          </button>
           <button id="onboarding-step-4-btn" type="button" class="flex-1 py-3.5 px-5 rounded-xl font-semibold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-md shadow-blue-500/20 active:scale-[0.99] transition-all flex items-center justify-center gap-2 group cursor-pointer text-sm sm:text-base">
-            <span>Enter Dashboard</span>
+            <span data-i18n="enterDashboard">Enter Dashboard</span>
             <span class="material-symbols-outlined text-lg group-hover:translate-x-0.5 transition-transform">rocket_launch</span>
           </button>
         </div>
@@ -288,7 +250,7 @@
   <div id="app-shell" class="min-h-screen flex bg-surface relative">
     
     <!-- Mobile Sidebar Backdrop Overlay -->
-    <div id="mobile-sidebar-backdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 hidden md:hidden transition-opacity"></div>
+    <div id="mobile-sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden md:hidden transition-opacity"></div>
 
     <!-- PERSISTENT LEFT SIDEBAR -->
     <aside id="app-sidebar" class="fixed left-0 top-0 h-full w-64 bg-surface-lowest border-r border-outline-variant/40 z-50 flex flex-col justify-between transition-transform duration-300 -translate-x-full md:translate-x-0 select-none shadow-lg md:shadow-none">
@@ -299,7 +261,7 @@
             <div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-white shadow-sm shrink-0">
               <span class="material-symbols-outlined text-[20px]">architecture</span>
             </div>
-            <span class="font-display text-xl text-on-surface tracking-tight font-bold">B<span class="text-primary-container">Engineer</span></span>
+            <span class="font-display text-xl text-on-surface tracking-tight font-bold">Bee<span class="text-primary-container">ngineer</span></span>
           </a>
           <button id="sidebar-close-btn" class="md:hidden p-1.5 rounded-lg hover:bg-surface-low text-outline">
             <span class="material-symbols-outlined text-[20px]">close</span>
@@ -311,23 +273,23 @@
           <nav class="flex flex-col gap-1.5">
             <a href="#home" data-path="home" class="nav-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-low hover:text-on-surface transition-all font-medium text-sm">
               <span class="material-symbols-outlined text-[20px]">dashboard</span>
-              <span>Home</span>
+              <span data-i18n="navHome">Home</span>
             </a>
             <a href="#syllabus" data-path="syllabus" class="nav-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-low hover:text-on-surface transition-all font-medium text-sm">
               <span class="material-symbols-outlined text-[20px]">menu_book</span>
-              <span>Syllabus</span>
+              <span data-i18n="navSyllabus">Syllabus</span>
             </a>
             <a href="#doubt-solver" data-path="doubt-solver" class="nav-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-low hover:text-on-surface transition-all font-medium text-sm">
               <span class="material-symbols-outlined text-[20px]">psychology</span>
-              <span>Doubt Solver</span>
+              <span data-i18n="navDoubtSolver">Doubt Solver</span>
             </a>
             <a href="#profile" data-path="profile" class="nav-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-low hover:text-on-surface transition-all font-medium text-sm">
               <span class="material-symbols-outlined text-[20px]">account_circle</span>
-              <span>Profile</span>
+              <span data-i18n="navProfile">Profile</span>
             </a>
             <a href="#settings" data-path="settings" class="nav-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-low hover:text-on-surface transition-all font-medium text-sm">
               <span class="material-symbols-outlined text-[20px]">settings</span>
-              <span>Settings</span>
+              <span data-i18n="navSettings">Settings</span>
             </a>
           </nav>
         </div>
@@ -354,14 +316,21 @@
         <!-- Global Search Bar with Live Dropdown -->
         <div id="global-search-container" class="relative flex-1 max-w-xl mx-auto">
           <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[18px] pointer-events-none">search</span>
-          <input type="text" placeholder="Search subjects, units, chapters, formulas..." class="global-search-input w-full h-10 sm:h-11 pl-10 pr-4 bg-surface-low rounded-xl border border-outline-variant/50 text-on-surface placeholder:text-outline text-xs sm:text-sm focus:outline-none focus:border-primary-container focus:bg-surface-lowest focus:ring-2 focus:ring-primary-container/10 transition-all" />
+          <input type="text" data-i18n-placeholder="searchPlaceholder" placeholder="Search subjects, units, chapters, formulas..." class="global-search-input w-full h-10 sm:h-11 pl-10 pr-4 bg-surface-low rounded-xl border border-outline-variant/50 text-on-surface placeholder:text-outline text-xs sm:text-sm focus:outline-none focus:border-primary-container focus:bg-surface-lowest focus:ring-2 focus:ring-primary-container/10 transition-all" />
           
           <!-- Live Search Results Dropdown -->
           <div id="global-search-dropdown" class="hidden absolute top-14 left-0 right-0 bg-surface-lowest rounded-xl shadow-2xl border border-outline-variant/40 overflow-hidden z-50 max-h-96 overflow-y-auto"></div>
         </div>
 
-        <!-- Student Avatar -->
-        <div class="flex items-center gap-2 shrink-0">
+        <!-- Header Actions: Quick Language Toggle & Student Avatar -->
+        <div class="flex items-center gap-3 shrink-0">
+          <!-- 1-Click Quick Language Switcher Button -->
+          <button id="header-lang-toggle-btn" class="lang-toggle-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-outline-variant/50 bg-surface-low text-on-surface text-xs font-bold hover:bg-surface-container hover:text-primary transition-all shadow-xs" title="Switch Language / भाषा बदलें">
+            <span class="material-symbols-outlined text-[16px] text-primary">translate</span>
+            <span id="header-lang-label">हिन्दी</span>
+          </button>
+
+          <!-- Avatar -->
           <a href="#profile" class="flex items-center gap-2 group cursor-pointer" title="View Student Profile">
             <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-primary-container text-white flex items-center justify-center font-display font-bold text-xs sm:text-sm shadow-sm ring-2 ring-primary-fixed group-hover:scale-105 transition-transform user-avatar-initials">
               SR
@@ -382,39 +351,39 @@
           <section class="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-2">
             <div class="flex flex-col gap-2">
               <div class="flex items-center gap-2">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-100 text-blue-600 text-xs font-semibold">
-                  <span class="w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse"></span>
-                  <span>Academic Semester Active</span>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-100 dark:border-blue-900 text-blue-600 dark:text-blue-400 text-xs font-semibold">
+                  <span class="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400 animate-pulse"></span>
+                  <span data-i18n="semesterActive">Academic Semester Active</span>
                 </span>
               </div>
               <h1 id="home-greeting" class="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-on-surface">Hey, Shubham.</h1>
-              <p class="text-sm sm:text-base text-tertiary font-normal">Learn smarter. Build stronger. Eliminate backlogs with structured engineering notes.</p>
+              <p data-i18n="tagline" class="text-sm sm:text-base text-tertiary font-normal">Learn smarter. Build stronger. Eliminate backlogs with structured engineering notes.</p>
             </div>
             
             <div class="flex flex-col sm:flex-row md:flex-col items-start sm:items-center md:items-end gap-3 shrink-0">
               <div class="flex items-center gap-3 bg-surface-lowest px-4 py-3 rounded-2xl shadow-sm border border-outline-variant/40">
-                <div class="w-10 h-10 rounded-xl bg-blue-50 text-primary flex items-center justify-center shrink-0">
+                <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-primary dark:text-blue-400 flex items-center justify-center shrink-0">
                   <span class="material-symbols-outlined text-[20px]">school</span>
                 </div>
                 <div class="flex flex-col">
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-outline">Academic Track</span>
+                  <span data-i18n="track" class="text-[10px] font-bold uppercase tracking-wider text-outline">Academic Track</span>
                   <span class="text-xs sm:text-sm font-bold text-on-surface user-track-text">CSE • Year 1 • Sem 1</span>
                 </div>
               </div>
-              <button id="home-state-toggle-btn" class="text-xs text-primary font-semibold px-3 py-1.5 rounded-full bg-blue-50/70 hover:bg-blue-100 border border-blue-200/60 flex items-center gap-1.5 transition-all cursor-pointer">
+              <button id="home-state-toggle-btn" class="text-xs text-primary font-semibold px-3 py-1.5 rounded-full bg-blue-50/70 dark:bg-blue-950/50 hover:bg-blue-100 dark:hover:bg-blue-900/50 border border-blue-200/60 dark:border-blue-800 flex items-center gap-1.5 transition-all cursor-pointer">
                 <span class="material-symbols-outlined text-[14px]">swap_horiz</span>
-                <span>Preview New User Onboarding State</span>
+                <span id="home-state-toggle-text" data-i18n="previewOnboarding">Preview New User Onboarding State</span>
               </button>
             </div>
           </section>
 
           <!-- 2. Continue Learning / Quick Start Hero Card -->
           <section class="relative overflow-hidden rounded-3xl bg-surface-lowest shadow-sm hover:shadow-md transition-shadow border border-outline-variant/40 p-6 sm:p-8 lg:p-10 flex flex-col md:flex-row items-stretch justify-between gap-8">
-            <div class="absolute -right-24 -top-24 w-96 h-96 bg-gradient-to-br from-blue-200/40 via-purple-100/30 to-transparent rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -right-24 -top-24 w-96 h-96 bg-gradient-to-br from-blue-200/40 via-purple-100/30 to-transparent dark:from-blue-900/20 dark:via-purple-900/10 rounded-full blur-3xl pointer-events-none"></div>
             <div class="flex-1 flex flex-col justify-between gap-6 z-10">
               <div class="flex flex-col gap-3">
                 <div class="flex items-center gap-2">
-                  <span id="home-hero-badge" class="px-3 py-1 rounded-full bg-blue-50 border border-blue-200/60 text-xs font-bold uppercase tracking-wider text-primary">
+                  <span id="home-hero-badge" class="px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200/60 dark:border-blue-900 text-xs font-bold uppercase tracking-wider text-primary dark:text-blue-400">
                     CONTINUE LEARNING • Module 01
                   </span>
                 </div>
@@ -428,7 +397,7 @@
               <div class="flex flex-col gap-2.5 max-w-lg pt-2">
                 <div class="flex justify-between items-center text-xs font-semibold">
                   <span id="home-hero-progress-text" class="text-on-surface font-medium">Subtopic 4 of 6: Dynamic Resizing</span>
-                  <span class="text-primary font-bold bg-blue-50 px-2 py-0.5 rounded text-[11px]">66% Completed</span>
+                  <span id="home-hero-progress-pct" class="text-primary dark:text-blue-400 font-bold bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded text-[11px]">66% Completed</span>
                 </div>
                 <div class="w-full h-2.5 bg-surface-container rounded-full overflow-hidden p-0.5">
                   <div id="home-hero-progress-bar" class="h-full bg-gradient-to-r from-primary-container to-secondary rounded-full w-2/3 transition-all duration-500 shadow-sm"></div>
@@ -437,7 +406,7 @@
             </div>
             <div class="flex flex-col justify-end z-10 self-start md:self-end shrink-0 pt-2 md:pt-0">
               <a id="home-hero-btn" href="#notes?subject=cs101&unit=1&chapter=3" class="inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-xl bg-gradient-to-r from-primary-container to-secondary text-white font-semibold text-sm hover:opacity-95 shadow-lg shadow-blue-500/25 active:scale-95 transition-all group">
-                <span>Continue</span>
+                <span id="home-hero-btn-text" data-i18n="continueBtn">Continue</span>
                 <span class="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
               </a>
             </div>
@@ -447,11 +416,11 @@
           <section class="flex flex-col gap-6">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-3">
-                <h2 class="font-display text-xl sm:text-2xl font-bold text-on-surface tracking-tight">Your Subjects</h2>
-                <span class="text-xs px-3 py-1 rounded-full bg-surface-container font-semibold text-on-surface-variant border border-outline-variant/40">Core Courses</span>
+                <h2 data-i18n="yourSubjects" class="font-display text-xl sm:text-2xl font-bold text-on-surface tracking-tight">Your Subjects</h2>
+                <span data-i18n="coreCourses" class="text-xs px-3 py-1 rounded-full bg-surface-container font-semibold text-on-surface-variant border border-outline-variant/40">Core Courses</span>
               </div>
-              <a href="#syllabus" class="text-xs sm:text-sm font-semibold text-primary hover:underline inline-flex items-center gap-1 group">
-                <span>View all subjects</span>
+              <a href="#syllabus" class="text-xs sm:text-sm font-semibold text-primary dark:text-blue-400 hover:underline inline-flex items-center gap-1 group">
+                <span data-i18n="viewAllSubjects">View all subjects</span>
                 <span class="material-symbols-outlined text-[16px] group-hover:translate-x-0.5 transition-transform">chevron_right</span>
               </a>
             </div>
@@ -459,22 +428,22 @@
           </section>
 
           <!-- 4. Dedicated Doubt Solver Banner Card -->
-          <section class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-blue-50/80 via-indigo-50/40 to-purple-50/60 p-7 sm:p-9 lg:p-10 border border-blue-200/60 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6 sm:gap-8">
+          <section class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-blue-50/80 via-indigo-50/40 to-purple-50/60 dark:from-blue-950/40 dark:via-indigo-950/30 dark:to-purple-950/40 p-7 sm:p-9 lg:p-10 border border-blue-200/60 dark:border-blue-900/60 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6 sm:gap-8">
             <div class="relative z-10 flex items-center gap-5 sm:gap-6">
               <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary-container to-secondary text-white flex items-center justify-center shadow-md shadow-blue-500/20 shrink-0">
                 <span class="material-symbols-outlined text-[32px]">psychology</span>
               </div>
               <div class="flex flex-col gap-1.5">
                 <div class="flex items-center gap-2">
-                  <span class="px-2.5 py-0.5 rounded-full bg-blue-100/80 text-blue-700 text-[10px] font-bold uppercase tracking-wider">AI Powered</span>
+                  <span data-i18n="aiPowered" class="px-2.5 py-0.5 rounded-full bg-blue-100/80 dark:bg-blue-900/80 text-blue-700 dark:text-blue-300 text-[10px] font-bold uppercase tracking-wider">AI Powered</span>
                 </div>
-                <h3 class="font-display text-lg sm:text-2xl font-bold text-on-surface tracking-tight">Got an academic question or formula doubt?</h3>
-                <p class="text-xs sm:text-sm text-tertiary leading-relaxed max-w-2xl">Ask your doubt anytime and get clear, step-by-step engineering derivations with LaTeX formulas.</p>
+                <h3 data-i18n="doubtBannerTitle" class="font-display text-lg sm:text-2xl font-bold text-on-surface tracking-tight">Got an academic question or formula doubt?</h3>
+                <p data-i18n="doubtBannerDesc" class="text-xs sm:text-sm text-tertiary leading-relaxed max-w-2xl">Ask your doubt anytime and get clear, step-by-step engineering derivations with LaTeX formulas.</p>
               </div>
             </div>
             <div class="relative z-10 shrink-0 w-full md:w-auto">
               <a href="#doubt-solver" class="w-full md:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm shadow-md transition-all hover:scale-[1.02] group">
-                <span>Try Doubt Solver</span>
+                <span data-i18n="tryDoubtSolver">Try Doubt Solver</span>
                 <span class="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
               </a>
             </div>
@@ -487,43 +456,43 @@
               <div class="flex items-center justify-between pb-1 border-b border-outline-variant/30">
                 <div class="flex items-center gap-2.5">
                   <span class="material-symbols-outlined text-primary text-[20px]">assignment_turned_in</span>
-                  <h4 class="font-display text-base sm:text-lg font-bold text-on-surface">Recommended Study Steps</h4>
+                  <h4 data-i18n="recommendedSteps" class="font-display text-base sm:text-lg font-bold text-on-surface">Recommended Study Steps</h4>
                 </div>
-                <span class="text-[11px] font-bold text-primary uppercase tracking-wider bg-blue-50 border border-blue-200/50 px-2.5 py-0.5 rounded-full">High Priority</span>
+                <span data-i18n="highPriority" class="text-[11px] font-bold text-primary dark:text-blue-400 uppercase tracking-wider bg-blue-50 dark:bg-blue-950/60 border border-blue-200/50 dark:border-blue-900 px-2.5 py-0.5 rounded-full">High Priority</span>
               </div>
               <div class="flex flex-col bg-surface-lowest rounded-2xl shadow-sm border border-outline-variant/40 divide-y divide-outline-variant/20 overflow-hidden">
                 <a href="#syllabus" class="group flex items-center justify-between p-5 hover:bg-surface-low transition-colors">
                   <div class="flex items-center gap-4 min-w-0">
-                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-primary flex items-center justify-center shrink-0">
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-primary dark:text-blue-400 flex items-center justify-center shrink-0">
                       <span class="material-symbols-outlined text-[20px]">menu_book</span>
                     </div>
                     <div class="flex flex-col min-w-0">
-                      <span class="text-sm font-semibold text-on-surface truncate group-hover:text-primary transition-colors">Review your Semester Syllabus</span>
-                      <span class="text-xs text-outline mt-0.5">Complete unit & topic breakdown across all core subjects</span>
+                      <span data-i18n="step1Title" class="text-sm font-semibold text-on-surface truncate group-hover:text-primary transition-colors">Review your Semester Syllabus</span>
+                      <span data-i18n="step1Desc" class="text-xs text-outline mt-0.5">Complete unit & topic breakdown across all core subjects</span>
                     </div>
                   </div>
                   <span class="material-symbols-outlined text-[18px] text-outline group-hover:translate-x-1 transition-transform shrink-0 ml-3">chevron_right</span>
                 </a>
                 <a href="#notes?subject=cs101&unit=1&chapter=3" class="group flex items-center justify-between p-5 hover:bg-surface-low transition-colors">
                   <div class="flex items-center gap-4 min-w-0">
-                    <div class="w-10 h-10 rounded-xl bg-purple-50 text-secondary flex items-center justify-center shrink-0">
+                    <div class="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-secondary dark:text-purple-400 flex items-center justify-center shrink-0">
                       <span class="material-symbols-outlined text-[20px]">calculate</span>
                     </div>
                     <div class="flex flex-col min-w-0">
-                      <span class="text-sm font-semibold text-on-surface truncate group-hover:text-secondary transition-colors">2D Row-Major Memory Formula Card</span>
-                      <span class="text-xs text-outline mt-0.5">Exam derivations & C pointer arithmetic</span>
+                      <span data-i18n="step2Title" class="text-sm font-semibold text-on-surface truncate group-hover:text-secondary transition-colors">2D Row-Major Memory Formula Card</span>
+                      <span data-i18n="step2Desc" class="text-xs text-outline mt-0.5">Exam derivations & C pointer arithmetic</span>
                     </div>
                   </div>
                   <span class="material-symbols-outlined text-[18px] text-outline group-hover:translate-x-1 transition-transform shrink-0 ml-3">chevron_right</span>
                 </a>
                 <a href="#doubt-solver?q=What%20are%20the%204%20AVL%20Tree%20rotations%3F" class="group flex items-center justify-between p-5 hover:bg-surface-low transition-colors">
                   <div class="flex items-center gap-4 min-w-0">
-                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-primary flex items-center justify-center shrink-0">
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-primary dark:text-blue-400 flex items-center justify-center shrink-0">
                       <span class="material-symbols-outlined text-[20px]">quiz</span>
                     </div>
                     <div class="flex flex-col min-w-0">
-                      <span class="text-sm font-semibold text-on-surface truncate group-hover:text-primary transition-colors">Practice AVL Tree Rotations</span>
-                      <span class="text-xs text-outline mt-0.5">Step-by-step balance factor calculations</span>
+                      <span data-i18n="step3Title" class="text-sm font-semibold text-on-surface truncate group-hover:text-primary transition-colors">Practice AVL Tree Rotations</span>
+                      <span data-i18n="step3Desc" class="text-xs text-outline mt-0.5">Step-by-step balance factor calculations</span>
                     </div>
                   </div>
                   <span class="material-symbols-outlined text-[18px] text-outline group-hover:translate-x-1 transition-transform shrink-0 ml-3">chevron_right</span>
@@ -536,27 +505,27 @@
               <div class="flex items-center justify-between pb-1 border-b border-outline-variant/30">
                 <div class="flex items-center gap-2.5">
                   <span class="material-symbols-outlined text-secondary text-[20px]">bookmark</span>
-                  <h4 class="font-display text-base sm:text-lg font-bold text-on-surface">Quick Reference</h4>
+                  <h4 data-i18n="quickReference" class="font-display text-base sm:text-lg font-bold text-on-surface">Quick Reference</h4>
                 </div>
-                <span class="text-[11px] font-semibold text-outline bg-surface-container px-2.5 py-0.5 rounded-full border border-outline-variant/30">Curated Tools</span>
+                <span data-i18n="curatedTools" class="text-[11px] font-semibold text-outline bg-surface-container px-2.5 py-0.5 rounded-full border border-outline-variant/30">Curated Tools</span>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <a href="#notes?subject=cs101&unit=1&chapter=3" class="group flex flex-col justify-between p-6 rounded-2xl bg-surface-lowest shadow-sm border border-outline-variant/40 hover:shadow-md hover:border-primary-container/40 transition-all min-h-[160px]">
-                  <div class="w-10 h-10 rounded-xl bg-blue-50 text-primary flex items-center justify-center mb-4 group-hover:bg-primary-container group-hover:text-white transition-colors shadow-xs">
+                  <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-primary dark:text-blue-400 flex items-center justify-center mb-4 group-hover:bg-primary-container group-hover:text-white transition-colors shadow-xs">
                     <span class="material-symbols-outlined text-[22px]">functions</span>
                   </div>
                   <div>
-                    <span class="text-sm font-bold text-on-surface group-hover:text-primary transition-colors block">Formula Sheets</span>
-                    <span class="text-xs text-outline mt-1 block">Quick identities & proofs</span>
+                    <span data-i18n="formulaSheets" class="text-sm font-bold text-on-surface group-hover:text-primary transition-colors block">Formula Sheets</span>
+                    <span data-i18n="formulaSheetsDesc" class="text-xs text-outline mt-1 block">Quick identities & proofs</span>
                   </div>
                 </a>
                 <a href="#doubt-solver" class="group flex flex-col justify-between p-6 rounded-2xl bg-surface-lowest shadow-sm border border-outline-variant/40 hover:shadow-md hover:border-secondary-container/40 transition-all min-h-[160px]">
-                  <div class="w-10 h-10 rounded-xl bg-purple-50 text-secondary flex items-center justify-center mb-4 group-hover:bg-secondary-container group-hover:text-white transition-colors shadow-xs">
+                  <div class="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-secondary dark:text-purple-400 flex items-center justify-center mb-4 group-hover:bg-secondary-container group-hover:text-white transition-colors shadow-xs">
                     <span class="material-symbols-outlined text-[22px]">psychology</span>
                   </div>
                   <div>
-                    <span class="text-sm font-bold text-on-surface group-hover:text-secondary transition-colors block">Doubt Solver</span>
-                    <span class="text-xs text-outline mt-1 block">Instant AI derivations</span>
+                    <span data-i18n="navDoubtSolver" class="text-sm font-bold text-on-surface group-hover:text-secondary transition-colors block">Doubt Solver</span>
+                    <span data-i18n="doubtSolverCardDesc" class="text-xs text-outline mt-1 block">Instant AI derivations</span>
                   </div>
                 </a>
               </div>
@@ -569,8 +538,8 @@
         ======================================================= -->
         <div id="view-syllabus" class="app-view w-full flex flex-col gap-6 sm:gap-8">
           <div class="flex flex-col gap-1.5">
-            <h1 class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-on-surface">Engineering Curriculum & Syllabus</h1>
-            <p class="text-sm text-tertiary">Select any course below to explore unit-wise chapters, university exam notes, and formulas.</p>
+            <h1 data-i18n="syllabusTitle" class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-on-surface">Engineering Curriculum & Syllabus</h1>
+            <p data-i18n="syllabusDesc" class="text-sm text-tertiary">Select any course below to explore unit-wise chapters, university exam notes, and formulas.</p>
           </div>
           <div id="syllabus-subjects-list" class="flex flex-col gap-4 sm:gap-5"></div>
         </div>
@@ -583,7 +552,7 @@
           <div class="flex items-center gap-2 text-sm text-outline">
             <a href="#syllabus" class="inline-flex items-center gap-1 text-primary font-semibold hover:underline">
               <span class="material-symbols-outlined text-[18px]">arrow_back</span>
-              <span>All Subjects</span>
+              <span data-i18n="backToSubjects">All Subjects</span>
             </a>
             <span>/</span>
             <span id="units-subject-code" class="text-on-surface font-semibold">CS-101</span>
@@ -593,15 +562,15 @@
           <div class="rounded-2xl bg-surface-lowest p-6 sm:p-8 shadow-sm border border-outline-variant/30 flex flex-col md:flex-row md:items-center justify-between gap-5">
             <div>
               <div class="flex items-center gap-2 mb-2 flex-wrap">
-                <span class="px-2.5 py-0.5 rounded bg-primary-fixed text-on-primary-fixed text-xs font-bold uppercase tracking-wider">University Standard</span>
-                <span class="px-2.5 py-0.5 rounded bg-surface-container text-on-surface-variant text-xs font-medium">5 Units • Complete Syllabus</span>
+                <span data-i18n="unitsWeightage" class="px-2.5 py-0.5 rounded bg-primary-fixed text-on-primary-fixed text-xs font-bold uppercase tracking-wider">University Standard</span>
+                <span data-i18n="allUnitsDesc" class="px-2.5 py-0.5 rounded bg-surface-container text-on-surface-variant text-xs font-medium">5 Units • Complete Syllabus</span>
               </div>
               <h1 id="units-subject-title" class="font-display text-2xl sm:text-3xl font-bold text-on-surface tracking-tight">Data Structures & Algorithms</h1>
               <p id="units-subject-desc" class="text-sm text-outline mt-1.5 max-w-2xl leading-relaxed">Select a unit below to explore its chapters, theory lectures, and practice modules.</p>
             </div>
             <button onclick="alert('Downloading comprehensive syllabus PDF...');" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-surface-low text-on-surface hover:bg-surface-container transition-colors text-sm font-semibold border border-outline-variant/30 self-start md:self-auto shrink-0">
               <span class="material-symbols-outlined text-[18px] text-primary">download</span>
-              <span>Download PDF</span>
+              <span data-i18n="downloadPdf">Download PDF</span>
             </button>
           </div>
 
@@ -615,7 +584,7 @@
         <div id="view-chapters" class="app-view w-full flex flex-col gap-6 sm:gap-8">
           <!-- Breadcrumb -->
           <div class="flex items-center gap-2 text-sm text-outline flex-wrap">
-            <a href="#syllabus" class="text-primary font-semibold hover:underline">Syllabus</a>
+            <a href="#syllabus" class="text-primary font-semibold hover:underline" data-i18n="navSyllabus">Syllabus</a>
             <span>›</span>
             <span id="chapters-breadcrumb-subject" class="text-on-surface">Data Structures</span>
             <span>›</span>
@@ -641,7 +610,7 @@
             <div class="flex items-center gap-2 text-sm text-outline flex-wrap">
               <a id="notes-back-to-chapters" href="#chapters" class="inline-flex items-center gap-1 text-primary font-semibold hover:underline">
                 <span class="material-symbols-outlined text-[18px]">arrow_back</span>
-                <span>Back to Chapters</span>
+                <span data-i18n="backToChapters">Back to Chapters</span>
               </a>
               <span>/</span>
               <span id="notes-bc-subject">CS-101</span>
@@ -653,7 +622,7 @@
             <div class="flex items-center gap-2 self-start sm:self-auto">
               <a id="notes-ask-doubt-btn" href="#doubt-solver" class="inline-flex items-center gap-1.5 px-4 py-2 bg-secondary text-white rounded-xl text-xs font-semibold shadow-sm hover:opacity-95 transition-all">
                 <span class="material-symbols-outlined text-[16px]">psychology</span>
-                <span>Ask in Doubt Solver</span>
+                <span data-i18n="askInDoubtSolver">Ask in Doubt Solver</span>
               </a>
             </div>
           </div>
@@ -663,7 +632,7 @@
             <div class="flex items-center gap-2 flex-wrap">
               <span class="px-2.5 py-0.5 rounded bg-primary-fixed text-on-primary-fixed text-xs font-bold">CS-101 • Unit 01</span>
               <span id="notes-chapter-weightage" class="px-2.5 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed text-xs font-semibold">Weightage: 6-8 Marks</span>
-              <span class="px-2.5 py-0.5 rounded bg-surface-container text-on-surface-variant text-xs">University Derivation</span>
+              <span data-i18n="universityDerivation" class="px-2.5 py-0.5 rounded bg-surface-container text-on-surface-variant text-xs">University Derivation</span>
             </div>
             <h1 id="notes-chapter-title" class="font-display text-2xl sm:text-3xl font-bold text-on-surface tracking-tight">
               Chapter 03: Arrays — Memory Allocation, Row/Column Ordering & Operations
@@ -677,7 +646,7 @@
           <div class="bg-surface-lowest rounded-2xl p-6 shadow-sm border border-outline-variant/30 flex flex-col gap-3">
             <h3 class="font-display text-base font-bold text-on-surface flex items-center gap-2">
               <span class="material-symbols-outlined text-primary text-[20px]">checklist</span>
-              <span>Chapter Syllabus Topics (Click to Mark Mastered)</span>
+              <span data-i18n="topicChecklistTitle">Chapter Syllabus Topics (Click to Mark Mastered)</span>
             </h3>
             <div id="notes-topics-list" class="flex flex-col gap-2"></div>
           </div>
@@ -692,7 +661,7 @@
           <div class="flex flex-col gap-4">
             <h3 class="font-display text-lg font-bold text-on-surface flex items-center gap-2">
               <span class="material-symbols-outlined text-primary text-[20px]">quiz</span>
-              <span>University Examination Problems & Verified Solutions</span>
+              <span data-i18n="examQuestionsTitle">University Examination Problems & Verified Solutions</span>
             </h3>
             <div id="notes-exam-container" class="flex flex-col gap-4"></div>
           </div>
@@ -709,13 +678,13 @@
                 <span class="material-symbols-outlined text-[24px]">psychology</span>
               </div>
               <div>
-                <h1 class="font-display text-xl font-bold text-on-surface">BEngineer Doubt Solver</h1>
-                <p class="text-xs text-outline">Verified Academic AI • Mathematical Formulas & Derivations</p>
+                <h1 data-i18n="doubtSolverTitle" class="font-display text-xl font-bold text-on-surface">Beengineer Doubt Solver</h1>
+                <p data-i18n="doubtSolverSubtitle" class="text-xs text-outline">Verified Academic AI • Mathematical Formulas & Derivations</p>
               </div>
             </div>
             <button id="doubt-solver-clear-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface-low text-outline hover:text-on-surface hover:bg-surface-container transition-colors text-xs font-semibold">
               <span class="material-symbols-outlined text-[16px]">delete_sweep</span>
-              <span class="hidden sm:inline">Clear Chat</span>
+              <span data-i18n="clearChat" class="hidden sm:inline">Clear Chat</span>
             </button>
           </div>
 
@@ -728,7 +697,7 @@
           <!-- Input Sticky Box -->
           <div class="sticky bottom-4 z-30 pt-2">
             <div class="bg-surface-lowest rounded-2xl shadow-xl p-3.5 sm:p-4 border border-outline-variant/40 flex flex-col gap-2.5">
-              <textarea id="doubt-solver-input" placeholder="Ask your doubt, numerical problem, or formula derivation... (e.g. 2D Row-Major address calculation)" rows="2" class="w-full bg-transparent resize-none text-sm text-on-surface placeholder:text-outline focus:outline-none p-1 font-medium"></textarea>
+              <textarea id="doubt-solver-input" data-i18n-placeholder="askDoubtPlaceholder" placeholder="Ask your doubt, numerical problem, or formula derivation... (e.g. 2D Row-Major address calculation)" rows="2" class="w-full bg-transparent resize-none text-sm text-on-surface placeholder:text-outline focus:outline-none p-1 font-medium"></textarea>
               <div class="flex items-center justify-between pt-2 border-t border-outline-variant/20">
                 <div class="flex items-center gap-1.5">
                   <button onclick="alert('Simulation: Problem photo or PDF attached!');" class="p-2 rounded-lg bg-surface-low hover:bg-surface-container text-outline hover:text-primary transition-colors" title="Attach problem photo or PDF">
@@ -739,7 +708,7 @@
                   </button>
                 </div>
                 <button id="doubt-solver-send-btn" type="button" class="h-9 px-5 rounded-xl bg-primary hover:bg-primary-container text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-all shadow-sm">
-                  <span>Solve</span>
+                  <span data-i18n="solve">Solve</span>
                   <span class="material-symbols-outlined text-[16px]">send</span>
                 </button>
               </div>
@@ -752,20 +721,20 @@
         ======================================================= -->
         <div id="view-profile" class="app-view w-full max-w-3xl mx-auto flex flex-col gap-6 sm:gap-8">
           <div class="flex flex-col gap-1.5">
-            <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-on-surface">Student Profile</h1>
-            <p class="text-sm text-on-surface-variant">Update your engineering discipline, active academic term, and study goals.</p>
+            <h1 data-i18n="profileTitle" class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-on-surface">Student Profile</h1>
+            <p data-i18n="profileSubtitle" class="text-sm text-on-surface-variant">Update your engineering discipline, active academic term, and study goals.</p>
           </div>
 
           <div class="bg-surface-lowest rounded-2xl shadow-sm border border-outline-variant/30 p-6 sm:p-8 flex flex-col gap-6">
             <!-- Full Name -->
             <div class="flex flex-col gap-2">
-              <label class="text-xs font-bold uppercase tracking-wider text-on-surface" for="profile-name-input">Full Name</label>
+              <label data-i18n="fullName" class="text-xs font-bold uppercase tracking-wider text-on-surface" for="profile-name-input">Full Name</label>
               <input id="profile-name-input" type="text" class="w-full h-11 px-4 rounded-xl bg-surface-low border border-outline-variant/40 text-on-surface text-sm font-medium focus:outline-none focus:bg-surface-lowest focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 transition-all" />
             </div>
 
             <!-- Branch Selection -->
             <div class="flex flex-col gap-2">
-              <label class="text-xs font-bold uppercase tracking-wider text-on-surface" for="profile-branch-select">Branch / Discipline</label>
+              <label data-i18n="branch" class="text-xs font-bold uppercase tracking-wider text-on-surface" for="profile-branch-select">Branch / Discipline</label>
               <div class="relative">
                 <select id="profile-branch-select" class="w-full h-11 px-4 pr-10 rounded-xl bg-surface-low border border-outline-variant/40 text-on-surface text-sm font-medium appearance-none focus:outline-none focus:bg-surface-lowest focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 transition-all cursor-pointer">
                   <option value="CSE">Computer Science & Engineering</option>
@@ -779,7 +748,7 @@
 
             <!-- Year Selection -->
             <div class="flex flex-col gap-2">
-              <label class="text-xs font-bold uppercase tracking-wider text-on-surface">Academic Year</label>
+              <label data-i18n="academicYear" class="text-xs font-bold uppercase tracking-wider text-on-surface">Academic Year</label>
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <button type="button" class="profile-year-btn h-11 rounded-xl text-sm font-semibold transition-all" data-year="1">1st Year</button>
                 <button type="button" class="profile-year-btn h-11 rounded-xl text-sm font-semibold transition-all" data-year="2">2nd Year</button>
@@ -790,18 +759,18 @@
 
             <!-- Semester Selection -->
             <div class="flex flex-col gap-2">
-              <label class="text-xs font-bold uppercase tracking-wider text-on-surface">Active Semester</label>
+              <label data-i18n="activeSemester" class="text-xs font-bold uppercase tracking-wider text-on-surface">Active Semester</label>
               <div id="profile-sem-buttons" class="grid grid-cols-2 gap-3"></div>
             </div>
 
             <!-- University & Target CGPA -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div class="flex flex-col gap-2">
-                <label class="text-xs font-bold uppercase tracking-wider text-on-surface" for="profile-university-input">University / College</label>
+                <label data-i18n="university" class="text-xs font-bold uppercase tracking-wider text-on-surface" for="profile-university-input">University / College</label>
                 <input id="profile-university-input" type="text" class="w-full h-11 px-4 rounded-xl bg-surface-low border border-outline-variant/40 text-on-surface text-sm font-medium focus:outline-none focus:bg-surface-lowest focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 transition-all" />
               </div>
               <div class="flex flex-col gap-2">
-                <label class="text-xs font-bold uppercase tracking-wider text-on-surface" for="profile-target-cgpa">Target CGPA Goal</label>
+                <label data-i18n="targetCgpa" class="text-xs font-bold uppercase tracking-wider text-on-surface" for="profile-target-cgpa">Target CGPA Goal</label>
                 <input id="profile-target-cgpa" type="number" step="0.1" min="0" max="10" class="w-full h-11 px-4 rounded-xl bg-surface-low border border-outline-variant/40 text-on-surface text-sm font-medium focus:outline-none focus:bg-surface-lowest focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 transition-all" />
               </div>
             </div>
@@ -814,17 +783,17 @@
                 </div>
                 <div>
                   <div id="profile-completed-count" class="text-sm font-bold text-on-surface">2 Topics Mastered</div>
-                  <div class="text-xs text-outline mt-0.5">Continuous Progress Tracking Active</div>
+                  <div data-i18n="progressTracking" class="text-xs text-outline mt-0.5">Continuous Progress Tracking Active</div>
                 </div>
               </div>
-              <span class="px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-bold">On Track (0 Backlogs)</span>
+              <span data-i18n="onTrackBadge" class="px-3 py-1 rounded-full bg-green-100 dark:bg-green-950/60 text-green-700 dark:text-green-300 text-xs font-bold">On Track (0 Backlogs)</span>
             </div>
 
             <!-- Save Action Button -->
             <div class="pt-2 flex justify-end">
               <button id="profile-save-btn" type="button" class="w-full sm:w-auto h-11 px-8 rounded-xl bg-primary-container text-white font-semibold text-sm hover:bg-primary transition-all shadow-md shadow-blue-500/20 flex items-center justify-center gap-2">
                 <span class="material-symbols-outlined text-[18px]">save</span>
-                <span>Save Changes</span>
+                <span data-i18n="saveChanges">Save Changes</span>
               </button>
             </div>
           </div>
@@ -835,59 +804,73 @@
         ======================================================= -->
         <div id="view-settings" class="app-view w-full max-w-3xl mx-auto flex flex-col gap-6 sm:gap-8">
           <div class="flex flex-col gap-1.5">
-            <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-on-surface">Preferences & Settings</h1>
-            <p class="text-sm text-on-surface-variant">Customize your theme, study alerts, and academic curriculum mapping.</p>
+            <h1 data-i18n="settingsTitle" class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-on-surface">Preferences & Settings</h1>
+            <p data-i18n="settingsSubtitle" class="text-sm text-on-surface-variant">Customize your appearance theme, language preference, and study alerts.</p>
           </div>
 
-          <!-- Theme Preference -->
+          <!-- 1. Theme Preference -->
           <div class="bg-surface-lowest rounded-2xl shadow-sm border border-outline-variant/30 p-6 flex flex-col gap-4">
-            <h3 class="font-display text-base font-bold text-on-surface">Appearance & Theme</h3>
+            <h3 data-i18n="appearanceTheme" class="font-display text-base font-bold text-on-surface">Appearance & Theme</h3>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-              <button type="button" class="theme-option-btn p-4 rounded-xl border border-outline-variant/40 hover:bg-surface-low text-left transition-all flex flex-col gap-1" data-theme="light">
+              <button type="button" class="theme-option-btn p-4 rounded-xl border border-outline-variant/40 hover:bg-surface-low text-left transition-all flex flex-col gap-1 cursor-pointer" data-theme="light">
                 <div class="flex items-center gap-2 text-sm font-bold text-on-surface">
                   <span class="material-symbols-outlined text-blue-600 text-[18px]">light_mode</span>
-                  <span>Modern Academic (Light)</span>
+                  <span data-i18n="themeLight">Modern Academic (Light)</span>
                 </div>
-                <span class="text-xs text-outline">High-clarity technical canvas</span>
+                <span data-i18n="themeLightDesc" class="text-xs text-outline">High-clarity technical canvas</span>
               </button>
-              <button type="button" class="theme-option-btn p-4 rounded-xl border border-outline-variant/40 hover:bg-surface-low text-left transition-all flex flex-col gap-1" data-theme="dark">
+              <button type="button" class="theme-option-btn p-4 rounded-xl border border-outline-variant/40 hover:bg-surface-low text-left transition-all flex flex-col gap-1 cursor-pointer" data-theme="dark">
                 <div class="flex items-center gap-2 text-sm font-bold text-on-surface">
                   <span class="material-symbols-outlined text-purple-600 text-[18px]">dark_mode</span>
-                  <span>Dark Navy</span>
+                  <span data-i18n="themeDark">Dark Navy</span>
                 </div>
-                <span class="text-xs text-outline">Reduced eye strain for night study</span>
+                <span data-i18n="themeDarkDesc" class="text-xs text-outline">Reduced eye strain for night study</span>
               </button>
-              <button type="button" class="theme-option-btn p-4 rounded-xl border border-outline-variant/40 hover:bg-surface-low text-left transition-all flex flex-col gap-1" data-theme="system">
+              <button type="button" class="theme-option-btn p-4 rounded-xl border border-outline-variant/40 hover:bg-surface-low text-left transition-all flex flex-col gap-1 cursor-pointer" data-theme="system">
                 <div class="flex items-center gap-2 text-sm font-bold text-on-surface">
-                  <span class="material-symbols-outlined text-slate-600 text-[18px]">settings_system_daydream</span>
-                  <span>System Default</span>
+                  <span class="material-symbols-outlined text-slate-600 dark:text-slate-400 text-[18px]">settings_system_daydream</span>
+                  <span data-i18n="themeSystem">System Default</span>
                 </div>
-                <span class="text-xs text-outline">Sync with OS appearance</span>
+                <span data-i18n="themeSystemDesc" class="text-xs text-outline">Sync with OS appearance</span>
               </button>
             </div>
           </div>
 
-          <!-- University Board Mapping -->
-          <div class="bg-surface-lowest rounded-2xl shadow-sm border border-outline-variant/30 p-6 flex flex-col gap-3">
-            <h3 class="font-display text-base font-bold text-on-surface">University Curriculum Mapping</h3>
-            <div class="flex flex-col gap-2">
-              <label class="text-xs font-bold uppercase tracking-wider text-outline">Syllabus Framework</label>
-              <select class="w-full h-11 px-4 rounded-xl bg-surface-low border border-outline-variant/40 text-sm font-medium text-on-surface">
-                <option selected>AICTE National Model Curriculum (Standard)</option>
-                <option>State Technical University (Tier 1 Scheme)</option>
-                <option>Autonomous University Pattern</option>
-              </select>
+          <!-- 2. Language Preference (English / हिन्दी Switcher) -->
+          <div class="bg-surface-lowest rounded-2xl shadow-sm border border-outline-variant/30 p-6 flex flex-col gap-4">
+            <h3 data-i18n="languagePref" class="font-display text-base font-bold text-on-surface">Language Preference / भाषा चयन</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <button type="button" class="language-option-btn p-4 rounded-xl border border-outline-variant/40 hover:bg-surface-low text-left transition-all flex flex-col gap-1 cursor-pointer" data-lang="en">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2 text-sm font-bold text-on-surface">
+                    <span class="material-symbols-outlined text-blue-600 text-[18px]">language</span>
+                    <span>English (US/UK)</span>
+                  </div>
+                  <span class="lang-check-en hidden material-symbols-outlined text-primary text-[20px]">check_circle</span>
+                </div>
+                <span data-i18n="langEnglishDesc" class="text-xs text-outline">Standard technical engineering curriculum</span>
+              </button>
+              <button type="button" class="language-option-btn p-4 rounded-xl border border-outline-variant/40 hover:bg-surface-low text-left transition-all flex flex-col gap-1 cursor-pointer" data-lang="hi">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2 text-sm font-bold text-on-surface">
+                    <span class="material-symbols-outlined text-orange-600 text-[18px]">translate</span>
+                    <span>हिन्दी (Hindi)</span>
+                  </div>
+                  <span class="lang-check-hi hidden material-symbols-outlined text-primary text-[20px]">check_circle</span>
+                </div>
+                <span data-i18n="langHindiDesc" class="text-xs text-outline">हिन्दी माध्यम के विद्यार्थियों के लिए सरल व स्पष्ट व्याख्या</span>
+              </button>
             </div>
           </div>
 
-          <!-- Reset Demo / Onboarding -->
-          <div class="bg-surface-lowest rounded-2xl shadow-sm border border-rose-200 p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <!-- 3. Reset Demo / Onboarding -->
+          <div class="bg-surface-lowest rounded-2xl shadow-sm border border-rose-200 dark:border-rose-900/50 p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
-              <h4 class="text-sm font-bold text-rose-600">Reset Onboarding Data</h4>
-              <p class="text-xs text-outline mt-0.5">Reset your saved profile and replay the 4-step onboarding wizard from the splash screen.</p>
+              <h4 data-i18n="resetOnboardingTitle" class="text-sm font-bold text-rose-600 dark:text-rose-400">Reset Onboarding Data</h4>
+              <p data-i18n="resetOnboardingDesc" class="text-xs text-outline mt-0.5">Reset your saved profile and replay the 4-step onboarding wizard from the splash screen.</p>
             </div>
-            <button id="settings-reset-demo-btn" type="button" class="px-5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold transition-colors shrink-0">
-              Reset Onboarding
+            <button id="settings-reset-demo-btn" type="button" class="px-5 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900 text-xs font-bold transition-colors shrink-0 cursor-pointer">
+              <span data-i18n="resetOnboardingBtn">Reset Onboarding</span>
             </button>
           </div>
         </div>
@@ -897,6 +880,7 @@
   </div>
 
   <!-- Application Scripts -->
+  <script src="./assets/js/i18n.js"></script>
   <script src="./assets/js/state.js"></script>
   <script src="./assets/js/syllabus-data.js"></script>
   <script src="./assets/js/ai-solver.js"></script>

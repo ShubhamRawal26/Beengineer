@@ -1,28 +1,44 @@
 /**
- * BEngineer — Main Application Coordinator & Router
- * Connects all 17 screens into a seamless single-page application with deep linking and reactive updates.
+ * Beengineer — Main Application Coordinator & Router
+ * Connects all 17 screens into a seamless single-page application with deep linking, dark mode, and real-time dual-language (EN / हिन्दी) rendering.
  */
 
-class BEngineerApp {
+class BeengineerApp {
   constructor() {
     this.currentRoute = '';
     this.queryParams = {};
+    this.splashTimer = null;
     this.init();
   }
 
   init() {
-    // Sync state theme
+    // Sync theme and language from state
     window.appState.applyTheme();
 
     // Setup hash router
     window.addEventListener('hashchange', () => this.handleRoute());
     window.addEventListener('DOMContentLoaded', () => {
       this.bindGlobalEvents();
-      this.handleRoute();
+      this.applyLanguage();
+      this.handleInitialLanding();
     });
 
-    // Subscribe to state changes to update header and badges
-    window.appState.subscribe(state => this.updateGlobalUI(state));
+    // Subscribe to state changes to update header, badges, theme, and language
+    window.appState.subscribe(state => {
+      this.updateGlobalUI(state);
+      this.applyLanguage();
+    });
+  }
+
+  handleInitialLanding() {
+    const hash = window.location.hash;
+    const state = window.appState.getState();
+
+    // If opening without hash or on splash, or user is not onboarded, show splash loader
+    if (!hash || hash === '#' || hash === '#splash' || !state.onboarded) {
+      window.location.hash = '#splash';
+    }
+    this.handleRoute();
   }
 
   bindGlobalEvents() {
@@ -54,6 +70,14 @@ class BEngineerApp {
       });
     });
 
+    // Quick Language Switcher in Header
+    const headerLangBtn = document.getElementById('header-lang-toggle-btn');
+    if (headerLangBtn) {
+      headerLangBtn.addEventListener('click', () => {
+        window.appState.toggleLanguage();
+      });
+    }
+
     // Global search inputs
     const searchInputs = document.querySelectorAll('.global-search-input');
     searchInputs.forEach(input => {
@@ -79,53 +103,55 @@ class BEngineerApp {
     });
   }
 
-  parseHash() {
-    const hash = window.location.hash.slice(1) || '';
-    const [route, queryString] = hash.split('?');
-    const queryParams = {};
-    if (queryString) {
-      const pairs = queryString.split('&');
-      for (const pair of pairs) {
-        const [k, v] = pair.split('=');
-        queryParams[decodeURIComponent(k)] = decodeURIComponent(v || '');
+  /* -------------------------------------------------------------
+     Bilingual i18n DOM Updater & Language Sync
+  ------------------------------------------------------------- */
+  applyLanguage() {
+    if (!window.I18N) return;
+    const currentLang = window.appState.getState().language || 'en';
+    document.documentElement.lang = currentLang;
+
+    // Update all static elements with data-i18n
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (key) {
+        el.textContent = window.I18N.t(key);
       }
+    });
+
+    // Update placeholders with data-i18n-placeholder
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      const key = el.getAttribute('data-i18n-placeholder');
+      if (key) {
+        el.placeholder = window.I18N.t(key);
+      }
+    });
+
+    // Update titles with data-i18n-title
+    document.querySelectorAll('[data-i18n-title]').forEach(el => {
+      const key = el.getAttribute('data-i18n-title');
+      if (key) {
+        el.title = window.I18N.t(key);
+      }
+    });
+
+    // Update Header Language Button Text
+    const headerLangLabel = document.getElementById('header-lang-label');
+    if (headerLangLabel) {
+      headerLangLabel.textContent = currentLang === 'hi' ? 'English' : 'हिन्दी';
     }
-    return { route: route || 'home', queryParams };
+
+    // Refresh currently visible route view if in app shell
+    const shell = document.getElementById('app-shell');
+    if (shell && !shell.classList.contains('hidden')) {
+      this.reRenderCurrentView();
+    }
   }
 
-  handleRoute() {
-    const { route, queryParams } = this.parseHash();
-    this.currentRoute = route;
-    this.queryParams = queryParams;
+  reRenderCurrentView() {
+    const route = this.currentRoute || 'home';
+    const queryParams = this.queryParams || {};
 
-    const state = window.appState.getState();
-
-    // If new user and no explicit hash visited, go to splash / onboarding
-    if (!state.onboarded && route !== 'splash' && route !== 'onboarding') {
-      window.location.hash = '#splash';
-      return;
-    }
-
-    // Handle Splash Screen View
-    if (route === 'splash') {
-      this.showStandaloneView('splash-screen-view');
-      this.initSplashScreen();
-      return;
-    }
-
-    // Handle Onboarding Wizard View
-    if (route === 'onboarding') {
-      this.showStandaloneView('onboarding-wizard-view');
-      this.initOnboardingWizard();
-      return;
-    }
-
-    // Main App Shell Views
-    this.showAppShellView(route);
-    this.updateNavHighlight(route);
-    this.updateGlobalUI(state);
-
-    // Route-specific rendering
     switch (route) {
       case 'home':
         this.renderHomeDashboard();
@@ -159,6 +185,56 @@ class BEngineerApp {
         this.renderHomeDashboard();
         break;
     }
+  }
+
+  parseHash() {
+    const hash = window.location.hash.slice(1) || '';
+    const [route, queryString] = hash.split('?');
+    const queryParams = {};
+    if (queryString) {
+      const pairs = queryString.split('&');
+      for (const pair of pairs) {
+        const [k, v] = pair.split('=');
+        queryParams[decodeURIComponent(k)] = decodeURIComponent(v || '');
+      }
+    }
+    return { route: route || 'home', queryParams };
+  }
+
+  handleRoute() {
+    const { route, queryParams } = this.parseHash();
+    this.currentRoute = route;
+    this.queryParams = queryParams;
+
+    const state = window.appState.getState();
+
+    // If not onboarded and not currently on splash or onboarding, route to splash first
+    if (!state.onboarded && route !== 'splash' && route !== 'onboarding') {
+      window.location.hash = '#splash';
+      return;
+    }
+
+    // Handle Splash Screen View
+    if (route === 'splash') {
+      this.showStandaloneView('splash-screen-view');
+      this.initSplashScreen();
+      return;
+    }
+
+    // Handle Onboarding Wizard View
+    if (route === 'onboarding') {
+      this.showStandaloneView('onboarding-wizard-view');
+      this.initOnboardingWizard();
+      return;
+    }
+
+    // Main App Shell Views
+    this.showAppShellView(route);
+    this.updateNavHighlight(route);
+    this.updateGlobalUI(state);
+
+    // Route-specific rendering
+    this.reRenderCurrentView();
 
     // Scroll to top
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -179,13 +255,13 @@ class BEngineerApp {
     
     document.querySelectorAll('.app-view').forEach(v => {
       v.classList.remove('active-view');
-      v.style.display = 'none';
+      v.classList.add('hidden');
     });
 
     const targetView = document.getElementById(`view-${viewId}`) || document.getElementById('view-home');
     if (targetView) {
-      targetView.style.display = 'block';
-      setTimeout(() => targetView.classList.add('active-view'), 10);
+      targetView.classList.remove('hidden');
+      targetView.classList.add('active-view');
     }
   }
 
@@ -231,24 +307,54 @@ class BEngineerApp {
   }
 
   /* -------------------------------------------------------------
-     1. Splash Screen
+     1. Splash Screen with Real-Time Progress Bar
   ------------------------------------------------------------- */
   initSplashScreen() {
-    const statusLabel = document.getElementById('splash-status-label');
-    setTimeout(() => {
-      if (statusLabel) {
-        statusLabel.textContent = 'Welcome, Engineer';
-      }
-    }, 1600);
+    if (this.splashTimer) clearInterval(this.splashTimer);
 
-    setTimeout(() => {
-      const state = window.appState.getState();
-      if (!state.onboarded) {
-        window.location.hash = '#onboarding';
-      } else {
-        window.location.hash = '#home';
+    const statusLabel = document.getElementById('splash-status-label');
+    const subtextLabel = document.getElementById('splash-subtext-label');
+    const pctLabel = document.getElementById('splash-pct-label');
+    const progressBar = document.getElementById('splash-progress-bar');
+    const isHindi = (window.appState.getState().language || 'en') === 'hi';
+
+    if (progressBar) progressBar.style.width = '0%';
+    if (pctLabel) pctLabel.textContent = '0%';
+    if (statusLabel) statusLabel.textContent = isHindi ? 'Beengineer अकादमिक OS लोड हो रहा है...' : 'Initializing Beengineer Academic OS...';
+    if (subtextLabel) subtextLabel.textContent = isHindi ? 'वर्कस्पेस तैयार किया जा रहा है...' : 'Preparing workspace...';
+
+    let progress = 0;
+    this.splashTimer = setInterval(() => {
+      progress += 4;
+      if (progress > 100) progress = 100;
+
+      if (progressBar) progressBar.style.width = `${progress}%`;
+      if (pctLabel) pctLabel.textContent = `${progress}%`;
+
+      if (progress === 28) {
+        if (statusLabel) statusLabel.textContent = isHindi ? 'इंजीनियरिंग ट्रैक कैलिब्रेट हो रहा है...' : 'Calibrating Engineering Track...';
+        if (subtextLabel) subtextLabel.textContent = isHindi ? 'करिकुलम डेटाबेस से जुड़ रहा है...' : 'Connecting curriculum database...';
+      } else if (progress === 64) {
+        if (statusLabel) statusLabel.textContent = isHindi ? 'फॉर्मूला शीट्स और नोट्स लोड हो रहे हैं...' : 'Loading Formula Sheets & Notes...';
+        if (subtextLabel) subtextLabel.textContent = isHindi ? 'AI सॉल्वर डेरिवेशन कॉन्फ़िगर हो रहा है...' : 'Configuring AI solver derivations...';
+      } else if (progress === 92) {
+        if (statusLabel) statusLabel.textContent = isHindi ? 'Beengineer में आपका स्वागत है!' : 'Welcome to Beengineer!';
+        if (subtextLabel) subtextLabel.textContent = isHindi ? 'वर्कस्पेस तैयार है।' : 'Workspace loaded.';
       }
-    }, 2400);
+
+      if (progress >= 100) {
+        clearInterval(this.splashTimer);
+        this.splashTimer = null;
+        setTimeout(() => {
+          const state = window.appState.getState();
+          if (!state.onboarded) {
+            window.location.hash = '#onboarding';
+          } else {
+            window.location.hash = '#home';
+          }
+        }, 350);
+      }
+    }, 45); // Completes smoothly in ~1.4s
   }
 
   /* -------------------------------------------------------------
@@ -272,9 +378,10 @@ class BEngineerApp {
       const indicatorText = document.getElementById('onboarding-step-indicator');
       const stepPct = document.getElementById('onboarding-step-pct');
       const progressBar = document.getElementById('onboarding-progress-bar');
+      const isHindi = (window.appState.getState().language || 'en') === 'hi';
 
       const pcts = ['25%', '50%', '75%', '100%'];
-      if (indicatorText) indicatorText.textContent = `Step ${currentStep} of 4`;
+      if (indicatorText) indicatorText.textContent = isHindi ? `चरण ${currentStep} का 4` : `Step ${currentStep} of 4`;
       if (stepPct) stepPct.textContent = pcts[currentStep - 1];
       if (progressBar) progressBar.style.width = pcts[currentStep - 1];
 
@@ -289,8 +396,8 @@ class BEngineerApp {
             <div class="flex items-center gap-3">
               <span class="material-symbols-outlined text-blue-600 text-2xl">school</span>
               <div>
-                <div class="text-sm font-semibold text-slate-900">Semester ${sem1}</div>
-                <div class="text-[11px] sm:text-xs text-slate-500">Odd Semester Curriculum & Labs</div>
+                <div class="text-sm font-semibold text-on-surface">${isHindi ? `सेमेस्टर ${sem1}` : `Semester ${sem1}`}</div>
+                <div class="text-[11px] sm:text-xs text-outline">${isHindi ? 'विषम सेमेस्टर पाठ्यक्रम एवं लैब्स' : 'Odd Semester Curriculum & Labs'}</div>
               </div>
             </div>
             <input type="radio" name="onboarding-sem" value="${sem1}" checked class="w-4 h-4 text-blue-600">
@@ -299,8 +406,8 @@ class BEngineerApp {
             <div class="flex items-center gap-3">
               <span class="material-symbols-outlined text-indigo-600 text-2xl">menu_book</span>
               <div>
-                <div class="text-sm font-semibold text-slate-900">Semester ${sem2}</div>
-                <div class="text-[11px] sm:text-xs text-slate-500">Even Semester Curriculum & Projects</div>
+                <div class="text-sm font-semibold text-on-surface">${isHindi ? `सेमेस्टर ${sem2}` : `Semester ${sem2}`}</div>
+                <div class="text-[11px] sm:text-xs text-outline">${isHindi ? 'सम सेमेस्टर पाठ्यक्रम एवं प्रोजेक्ट्स' : 'Even Semester Curriculum & Projects'}</div>
               </div>
             </div>
             <input type="radio" name="onboarding-sem" value="${sem2}" class="w-4 h-4 text-blue-600">
@@ -404,23 +511,36 @@ class BEngineerApp {
     const state = window.appState.getState();
     const user = state.user;
     const isNewUser = state.isNewUserState;
+    const isHindi = (state.language || 'en') === 'hi';
 
     const greetingEl = document.getElementById('home-greeting');
     const heroTitle = document.getElementById('home-hero-title');
     const heroDesc = document.getElementById('home-hero-desc');
     const heroBadge = document.getElementById('home-hero-badge');
     const heroBtn = document.getElementById('home-hero-btn');
+    const heroBtnText = document.getElementById('home-hero-btn-text');
     const heroProgressText = document.getElementById('home-hero-progress-text');
+    const heroProgressPct = document.getElementById('home-hero-progress-pct');
     const heroProgressBar = document.getElementById('home-hero-progress-bar');
     const homeSubjectsGrid = document.getElementById('home-subjects-grid');
     const stateToggleBtn = document.getElementById('home-state-toggle-btn');
+    const stateToggleText = document.getElementById('home-state-toggle-text');
 
     if (greetingEl) {
-      greetingEl.textContent = isNewUser ? `Welcome to BEngineer, ${user.name}!` : `Hey, ${user.name}.`;
+      if (isHindi) {
+        greetingEl.textContent = isNewUser ? `Beengineer में स्वागत है, ${user.name}!` : `नमस्ते, ${user.name}!`;
+      } else {
+        greetingEl.textContent = isNewUser ? `Welcome to Beengineer, ${user.name}!` : `Hey, ${user.name}.`;
+      }
+    }
+
+    if (stateToggleText) {
+      stateToggleText.textContent = isNewUser 
+        ? (isHindi ? 'सक्रिय अध्ययन स्थिति पर स्विच करें' : 'Switch to Active Learning State')
+        : (isHindi ? 'नए विद्यार्थी का ऑनबोर्डिंग दृश्य देखें' : 'Preview New User Onboarding State');
     }
 
     if (stateToggleBtn) {
-      stateToggleBtn.textContent = isNewUser ? 'Switch to Active Learning State' : 'Preview New User Onboarding State';
       stateToggleBtn.onclick = () => {
         window.appState.setNewUserState(!isNewUser);
         this.renderHomeDashboard();
@@ -428,24 +548,26 @@ class BEngineerApp {
     }
 
     if (isNewUser) {
-      if (heroBadge) heroBadge.textContent = 'QUICK START GUIDE • Orientation';
-      if (heroTitle) heroTitle.textContent = 'Start Your First Subject: Data Structures';
-      if (heroDesc) heroDesc.textContent = 'Begin with Module 01: Introduction to Arrays & Memory Allocation. 15 mins to master your first engineering concept.';
-      if (heroBtn) {
-        heroBtn.innerHTML = '<span>Start Learning</span><span class="material-symbols-outlined text-[18px]">arrow_forward</span>';
-        heroBtn.href = '#notes?subject=cs101&unit=1&chapter=3';
-      }
-      if (heroProgressText) heroProgressText.textContent = '0 of 4 Subjects Started';
+      if (heroBadge) heroBadge.textContent = isHindi ? 'त्वरित शुरुआत गाइड • ओरिएंटेशन' : 'QUICK START GUIDE • Orientation';
+      if (heroTitle) heroTitle.textContent = isHindi ? 'अपना पहला विषय शुरू करें: डेटा स्ट्रक्चर्स' : 'Start Your First Subject: Data Structures';
+      if (heroDesc) heroDesc.textContent = isHindi 
+        ? 'मॉड्यूल 01 से शुरू करें: ऐरे और मेमोरी एलोकेशन का परिचय। 15 मिनट में अपना पहला इंजीनियरिंग कॉन्सेप्ट समझें।'
+        : 'Begin with Module 01: Introduction to Arrays & Memory Allocation. 15 mins to master your first engineering concept.';
+      if (heroBtnText) heroBtnText.textContent = isHindi ? 'पढ़ना शुरू करें' : 'Start Learning';
+      if (heroBtn) heroBtn.href = '#notes?subject=cs101&unit=1&chapter=3';
+      if (heroProgressText) heroProgressText.textContent = isHindi ? '0/4 विषय शुरू हुए' : '0 of 4 Subjects Started';
+      if (heroProgressPct) heroProgressPct.textContent = '0%';
       if (heroProgressBar) heroProgressBar.style.width = '0%';
     } else {
-      if (heroBadge) heroBadge.textContent = 'CONTINUE LEARNING • Module 01';
-      if (heroTitle) heroTitle.textContent = 'Data Structures — Arrays';
-      if (heroDesc) heroDesc.textContent = 'Pick up where you left off: Memory contiguous allocations, index mechanics, and pointer arithmetic in C.';
-      if (heroBtn) {
-        heroBtn.innerHTML = '<span>Continue</span><span class="material-symbols-outlined text-[18px]">arrow_forward</span>';
-        heroBtn.href = '#notes?subject=cs101&unit=1&chapter=3';
-      }
-      if (heroProgressText) heroProgressText.textContent = 'Subtopic 4 of 6: Dynamic Resizing (66%)';
+      if (heroBadge) heroBadge.textContent = isHindi ? 'अध्ययन जारी रखें • मॉड्यूल 01' : 'CONTINUE LEARNING • Module 01';
+      if (heroTitle) heroTitle.textContent = isHindi ? 'डेटा स्ट्रक्चर्स — ऐरे (Arrays)' : 'Data Structures — Arrays';
+      if (heroDesc) heroDesc.textContent = isHindi 
+        ? 'जहां आपने छोड़ा था वहीं से शुरू करें: मेमोरी कंटीगुअस एलोकेशन, इंडेक्स मैकेनिक्स और C में पॉइंटर अरिथमेटिक।'
+        : 'Pick up where you left off: Memory contiguous allocations, index mechanics, and pointer arithmetic in C.';
+      if (heroBtnText) heroBtnText.textContent = isHindi ? 'आगे बढ़ें' : 'Continue';
+      if (heroBtn) heroBtn.href = '#notes?subject=cs101&unit=1&chapter=3';
+      if (heroProgressText) heroProgressText.textContent = isHindi ? 'उपविषय 4 का 6: डायनामिक रीसाइज़िंग' : 'Subtopic 4 of 6: Dynamic Resizing';
+      if (heroProgressPct) heroProgressPct.textContent = isHindi ? '66% पूर्ण' : '66% Completed';
       if (heroProgressBar) heroProgressBar.style.width = '66%';
     }
 
@@ -454,8 +576,16 @@ class BEngineerApp {
       const subjects = window.SYLLABUS_DATA.subjects;
       homeSubjectsGrid.innerHTML = subjects.map(sub => {
         const isCs = sub.color === 'primary';
-        const colorClass = isCs ? 'text-primary bg-blue-50 border-blue-100' : 'text-secondary bg-purple-50 border-purple-100';
+        const colorClass = isCs ? 'text-primary bg-blue-50 dark:bg-blue-950/60 border-blue-100 dark:border-blue-900' : 'text-secondary bg-purple-50 dark:bg-purple-950/60 border-purple-100 dark:border-purple-900';
         const hoverClass = isCs ? 'group-hover:bg-primary-container group-hover:text-white' : 'group-hover:bg-secondary-container group-hover:text-white';
+        const subName = window.I18N ? window.I18N.getSubjectName(sub) : sub.name;
+        const subDesc = window.I18N ? window.I18N.getSubjectDesc(sub) : sub.description;
+        const statusText = isNewUser 
+          ? (isHindi ? 'शुरू नहीं हुआ' : 'Not started')
+          : (isHindi ? 'प्रगति पर है' : 'In Progress');
+        const modulesText = isHindi ? 'मॉड्यूल' : 'Modules';
+        const exploreText = isHindi ? 'देखें' : 'Explore';
+
         return `
           <a href="#units?subject=${sub.id}" class="group relative flex flex-col justify-between p-6 sm:p-7 rounded-2xl bg-surface-lowest shadow-sm hover:shadow-lg transition-all duration-200 border border-outline-variant/40 hover:border-primary-container/50 hover:-translate-y-1 min-h-[270px]">
             <div class="flex flex-col">
@@ -463,21 +593,21 @@ class BEngineerApp {
                 <div class="w-12 h-12 rounded-2xl border ${colorClass} ${hoverClass} flex items-center justify-center transition-all shrink-0 shadow-xs">
                   <span class="material-symbols-outlined text-[24px]">${sub.icon}</span>
                 </div>
-                <span class="text-[11px] text-outline font-semibold px-2.5 py-1 rounded-full bg-surface-low border border-outline-variant/30">${isNewUser ? 'Not started' : 'In Progress'}</span>
+                <span class="text-[11px] text-outline font-semibold px-2.5 py-1 rounded-full bg-surface-low border border-outline-variant/30">${statusText}</span>
               </div>
               <div class="mb-2">
-                <span class="text-xs font-extrabold ${isCs ? 'text-primary' : 'text-secondary'} uppercase tracking-wider">${sub.code}</span>
-                <h3 class="font-display text-base sm:text-lg font-bold text-on-surface tracking-tight group-hover:text-primary transition-colors mt-1 leading-snug line-clamp-1">${sub.name}</h3>
+                <span class="text-xs font-extrabold ${isCs ? 'text-primary dark:text-blue-400' : 'text-secondary dark:text-purple-400'} uppercase tracking-wider">${sub.code}</span>
+                <h3 class="font-display text-base sm:text-lg font-bold text-on-surface tracking-tight group-hover:text-primary transition-colors mt-1 leading-snug line-clamp-1">${subName}</h3>
               </div>
-              <p class="text-xs text-outline line-clamp-2 leading-relaxed mb-6">${sub.description}</p>
+              <p class="text-xs text-outline line-clamp-2 leading-relaxed mb-6">${subDesc}</p>
             </div>
             <div class="pt-4 mt-auto border-t border-outline-variant/20 flex items-center justify-between text-outline group-hover:text-primary transition-colors text-xs font-semibold">
               <span class="text-tertiary flex items-center gap-1.5 font-medium">
                 <span class="w-1.5 h-1.5 rounded-full ${isCs ? 'bg-primary' : 'bg-secondary'}"></span>
-                <span>${sub.totalModules} Modules</span>
+                <span>${sub.totalModules} ${modulesText}</span>
               </span>
-              <span class="inline-flex items-center gap-1 text-primary group-hover:translate-x-1 transition-transform">
-                <span>Explore</span>
+              <span class="inline-flex items-center gap-1 text-primary dark:text-blue-400 group-hover:translate-x-1 transition-transform">
+                <span>${exploreText}</span>
                 <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
               </span>
             </div>
@@ -494,31 +624,42 @@ class BEngineerApp {
     const container = document.getElementById('syllabus-subjects-list');
     if (!container) return;
 
+    const isHindi = (window.appState.getState().language || 'en') === 'hi';
     const subjects = window.SYLLABUS_DATA.subjects;
-    container.innerHTML = subjects.map(sub => `
-      <div class="rounded-2xl bg-surface-lowest p-4 sm:p-6 shadow-sm border border-outline-variant/30 hover:border-primary-container/40 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 group">
-        <div class="flex items-start gap-3 sm:gap-4">
-          <div class="w-12 h-12 rounded-xl bg-primary-fixed text-primary flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-[24px] sm:text-[26px]">${sub.icon}</span>
-          </div>
-          <div>
-            <div class="flex items-center gap-2 mb-1 flex-wrap">
-              <span class="px-2 py-0.5 rounded bg-primary-fixed text-on-primary-fixed text-[11px] font-bold">${sub.code}</span>
-              <span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant text-[11px] font-medium">${sub.units.length} Units • ${sub.credits} Credits</span>
-              <span class="px-2 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed text-[11px] font-semibold">University Core</span>
+    const unitsText = isHindi ? 'यूनिट्स' : 'Units';
+    const creditsText = isHindi ? 'क्रेडिट्स' : 'Credits';
+    const coreText = isHindi ? 'यूनिवर्सिटी कोर' : 'University Core';
+    const exploreBtnText = isHindi ? 'यूनिट्स देखें' : 'Explore Units';
+
+    container.innerHTML = subjects.map(sub => {
+      const subName = window.I18N ? window.I18N.getSubjectName(sub) : sub.name;
+      const subDesc = window.I18N ? window.I18N.getSubjectDesc(sub) : sub.description;
+
+      return `
+        <div class="rounded-2xl bg-surface-lowest p-4 sm:p-6 shadow-sm border border-outline-variant/30 hover:border-primary-container/40 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 group">
+          <div class="flex items-start gap-3 sm:gap-4">
+            <div class="w-12 h-12 rounded-xl bg-primary-fixed text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px] sm:text-[26px]">${sub.icon}</span>
             </div>
-            <h2 class="font-display text-base sm:text-lg font-bold text-on-surface group-hover:text-primary transition-colors">${sub.name}</h2>
-            <p class="text-xs sm:text-sm text-outline mt-0.5 max-w-2xl leading-relaxed">${sub.description}</p>
+            <div>
+              <div class="flex items-center gap-2 mb-1 flex-wrap">
+                <span class="px-2 py-0.5 rounded bg-primary-fixed text-on-primary-fixed text-[11px] font-bold">${sub.code}</span>
+                <span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant text-[11px] font-medium">${sub.units.length} ${unitsText} • ${sub.credits} ${creditsText}</span>
+                <span class="px-2 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed text-[11px] font-semibold">${coreText}</span>
+              </div>
+              <h2 class="font-display text-base sm:text-lg font-bold text-on-surface group-hover:text-primary transition-colors">${subName}</h2>
+              <p class="text-xs sm:text-sm text-outline mt-0.5 max-w-2xl leading-relaxed">${subDesc}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0 self-start md:self-auto">
+            <a href="#units?subject=${sub.id}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-container text-white hover:bg-primary transition-colors text-xs sm:text-sm font-semibold shadow-sm">
+              <span>${exploreBtnText}</span>
+              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+            </a>
           </div>
         </div>
-        <div class="flex items-center gap-2 shrink-0 self-start md:self-auto">
-          <a href="#units?subject=${sub.id}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-container text-white hover:bg-primary transition-colors text-xs sm:text-sm font-semibold shadow-sm">
-            <span>Explore Units</span>
-            <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-          </a>
-        </div>
-      </div>
-    `).join('');
+      `;
+    }).join('');
   }
 
   /* -------------------------------------------------------------
@@ -530,40 +671,53 @@ class BEngineerApp {
     const headerCode = document.getElementById('units-subject-code');
     const headerDesc = document.getElementById('units-subject-desc');
     const listContainer = document.getElementById('units-list-container');
+    const isHindi = (window.appState.getState().language || 'en') === 'hi';
 
-    if (headerTitle) headerTitle.textContent = sub.name;
+    const subName = window.I18N ? window.I18N.getSubjectName(sub) : sub.name;
+    const subDesc = window.I18N ? window.I18N.getSubjectDesc(sub) : sub.description;
+
+    if (headerTitle) headerTitle.textContent = subName;
     if (headerCode) headerCode.textContent = sub.code;
-    if (headerDesc) headerDesc.textContent = sub.description;
+    if (headerDesc) headerDesc.textContent = subDesc;
 
     if (listContainer) {
-      listContainer.innerHTML = sub.units.map(unit => `
-        <div class="rounded-2xl bg-surface-lowest p-4 sm:p-6 shadow-sm border border-outline-variant/30 hover:border-primary-container/40 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 group">
-          <div class="flex items-start gap-3 sm:gap-4">
-            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-primary-fixed flex items-center justify-center text-primary font-display text-base sm:text-lg font-bold shrink-0">
-              ${unit.unitNum}
-            </div>
-            <div>
-              <div class="flex items-center gap-2 mb-1 flex-wrap">
-                <span class="text-[11px] uppercase font-bold tracking-wider text-primary">Unit ${unit.unitNum}</span>
-                <span class="text-outline-variant text-[11px]">•</span>
-                <span class="text-xs text-outline">${unit.chaptersCount} Chapters • ${unit.marksWeightage}</span>
+      const chaptersWord = isHindi ? 'चैप्टर्स' : 'Chapters';
+      const viewChaptersText = isHindi ? 'चैप्टर देखें' : 'View Chapters';
+      const studyNowText = isHindi ? 'अभी पढ़ें' : 'Study Now';
+
+      listContainer.innerHTML = sub.units.map(unit => {
+        const uName = window.I18N ? window.I18N.getUnitName(sub.id, unit) : `Unit ${unit.unitNum}: ${unit.name}`;
+        const uDesc = window.I18N ? window.I18N.getUnitDesc(sub.id, unit) : unit.description;
+
+        return `
+          <div class="rounded-2xl bg-surface-lowest p-4 sm:p-6 shadow-sm border border-outline-variant/30 hover:border-primary-container/40 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 group">
+            <div class="flex items-start gap-3 sm:gap-4">
+              <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-primary-fixed flex items-center justify-center text-primary font-display text-base sm:text-lg font-bold shrink-0">
+                ${unit.unitNum}
               </div>
-              <h2 class="font-display text-base sm:text-lg font-bold text-on-surface group-hover:text-primary transition-colors">${unit.name}</h2>
-              <p class="text-xs sm:text-sm text-outline mt-0.5 leading-relaxed">${unit.description}</p>
+              <div>
+                <div class="flex items-center gap-2 mb-1 flex-wrap">
+                  <span class="text-[11px] uppercase font-bold tracking-wider text-primary">${isHindi ? `यूनिट ${unit.unitNum}` : `Unit ${unit.unitNum}`}</span>
+                  <span class="text-outline-variant text-[11px]">•</span>
+                  <span class="text-xs text-outline">${unit.chaptersCount} ${chaptersWord} • ${unit.marksWeightage}</span>
+                </div>
+                <h2 class="font-display text-base sm:text-lg font-bold text-on-surface group-hover:text-primary transition-colors">${uName}</h2>
+                <p class="text-xs sm:text-sm text-outline mt-0.5 leading-relaxed">${uDesc}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 self-start md:self-auto flex-wrap">
+              <a href="#chapters?subject=${sub.id}&unit=${unit.id}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface-low text-on-surface hover:bg-surface-container transition-colors text-xs font-semibold">
+                <span class="material-symbols-outlined text-[16px]">list</span>
+                <span>${viewChaptersText}</span>
+              </a>
+              <a href="#notes?subject=${sub.id}&unit=${unit.id}&chapter=${unit.chapters[0] ? unit.chapters[0].id : 1}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-container text-white hover:bg-primary transition-colors text-xs font-semibold shadow-sm">
+                <span>${studyNowText}</span>
+                <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </a>
             </div>
           </div>
-          <div class="flex items-center gap-2 shrink-0 self-start md:self-auto flex-wrap">
-            <a href="#chapters?subject=${sub.id}&unit=${unit.id}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface-low text-on-surface hover:bg-surface-container transition-colors text-xs font-semibold">
-              <span class="material-symbols-outlined text-[16px]">list</span>
-              <span>View Chapters</span>
-            </a>
-            <a href="#notes?subject=${sub.id}&unit=${unit.id}&chapter=${unit.chapters[0] ? unit.chapters[0].id : 1}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-container text-white hover:bg-primary transition-colors text-xs font-semibold shadow-sm">
-              <span>Study Now</span>
-              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-            </a>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
   }
 
@@ -573,6 +727,7 @@ class BEngineerApp {
   renderUnitChapters(subjectId, unitId) {
     const sub = window.SYLLABUS_DATA.subjects.find(s => s.id === subjectId) || window.SYLLABUS_DATA.subjects[0];
     const unit = sub.units.find(u => u.id === unitId) || sub.units[0];
+    const isHindi = (window.appState.getState().language || 'en') === 'hi';
 
     const breadcrumbSub = document.getElementById('chapters-breadcrumb-subject');
     const breadcrumbUnit = document.getElementById('chapters-breadcrumb-unit');
@@ -580,32 +735,43 @@ class BEngineerApp {
     const headerDesc = document.getElementById('chapters-unit-desc');
     const chaptersContainer = document.getElementById('chapters-list-container');
 
-    if (breadcrumbSub) breadcrumbSub.textContent = sub.name;
-    if (breadcrumbUnit) breadcrumbUnit.textContent = `Unit ${unit.unitNum}`;
-    if (headerTitle) headerTitle.textContent = `Unit ${unit.unitNum}: ${unit.name}`;
-    if (headerDesc) headerDesc.textContent = unit.description;
+    const subName = window.I18N ? window.I18N.getSubjectName(sub) : sub.name;
+    const uName = window.I18N ? window.I18N.getUnitName(sub.id, unit) : `Unit ${unit.unitNum}: ${unit.name}`;
+    const uDesc = window.I18N ? window.I18N.getUnitDesc(sub.id, unit) : unit.description;
+
+    if (breadcrumbSub) breadcrumbSub.textContent = subName;
+    if (breadcrumbUnit) breadcrumbUnit.textContent = isHindi ? `यूनिट ${unit.unitNum}` : `Unit ${unit.unitNum}`;
+    if (headerTitle) headerTitle.textContent = uName;
+    if (headerDesc) headerDesc.textContent = uDesc;
 
     if (chaptersContainer) {
-      chaptersContainer.innerHTML = unit.chapters.map(ch => `
-        <div class="rounded-2xl bg-surface-lowest p-4 sm:p-6 shadow-sm border border-outline-variant/30 hover:border-primary-container/40 transition-all flex flex-col gap-3 group">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="px-2 py-0.5 rounded bg-primary-fixed text-on-primary-fixed text-[11px] font-bold">${ch.code}</span>
-              <span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant text-[11px] font-medium">${ch.duration}</span>
-              <span class="px-2 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed text-[11px] font-semibold">${ch.weightage}</span>
+      const studyBtnText = isHindi ? 'चैप्टर पढ़ें' : 'Study Chapter';
+
+      chaptersContainer.innerHTML = unit.chapters.map(ch => {
+        const chTitle = window.I18N ? window.I18N.getChapterTitle(sub.id, unit.id, ch) : ch.title;
+        const chSubtitle = window.I18N ? window.I18N.getChapterSubtitle(sub.id, unit.id, ch) : ch.summary;
+
+        return `
+          <div class="rounded-2xl bg-surface-lowest p-4 sm:p-6 shadow-sm border border-outline-variant/30 hover:border-primary-container/40 transition-all flex flex-col gap-3 group">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 rounded bg-primary-fixed text-on-primary-fixed text-[11px] font-bold">${ch.code}</span>
+                <span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant text-[11px] font-medium">${ch.duration}</span>
+                <span class="px-2 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed text-[11px] font-semibold">${ch.weightage}</span>
+              </div>
+              <a href="#notes?subject=${sub.id}&unit=${unit.id}&chapter=${ch.id}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-primary-container text-white hover:bg-primary transition-colors text-xs font-semibold self-start sm:self-auto">
+                <span>${studyBtnText}</span>
+                <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </a>
             </div>
-            <a href="#notes?subject=${sub.id}&unit=${unit.id}&chapter=${ch.id}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-primary-container text-white hover:bg-primary transition-colors text-xs font-semibold self-start sm:self-auto">
-              <span>Study Chapter</span>
-              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-            </a>
+            <h3 class="font-display text-base sm:text-lg font-bold text-on-surface group-hover:text-primary transition-colors">${chTitle}</h3>
+            <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">${chSubtitle}</p>
+            <div class="pt-1 flex flex-wrap gap-1.5 sm:gap-2">
+              ${ch.topics.map(t => `<span class="px-2.5 py-0.5 rounded-full bg-surface-low text-outline text-[11px] font-medium">• ${t}</span>`).join('')}
+            </div>
           </div>
-          <h3 class="font-display text-base sm:text-lg font-bold text-on-surface group-hover:text-primary transition-colors">${ch.title}</h3>
-          <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">${ch.summary}</p>
-          <div class="pt-1 flex flex-wrap gap-1.5 sm:gap-2">
-            ${ch.topics.map(t => `<span class="px-2.5 py-0.5 rounded-full bg-surface-low text-outline text-[11px] font-medium">• ${t}</span>`).join('')}
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
   }
 
@@ -616,14 +782,18 @@ class BEngineerApp {
     const sub = window.SYLLABUS_DATA.subjects.find(s => s.id === subjectId) || window.SYLLABUS_DATA.subjects[0];
     const unit = sub.units.find(u => u.id === unitId) || sub.units[0];
     const chapter = unit.chapters.find(c => c.id === chapterId) || unit.chapters[0];
+    const isHindi = (window.appState.getState().language || 'en') === 'hi';
+
+    const chTitle = window.I18N ? window.I18N.getChapterTitle(sub.id, unit.id, chapter) : chapter.title;
+    const chSubtitle = window.I18N ? window.I18N.getChapterSubtitle(sub.id, unit.id, chapter) : chapter.summary;
 
     const content = chapter.content || {
-      heroSubtitle: chapter.summary,
+      heroSubtitle: chSubtitle,
       formula: {
-        title: 'Core Concept & Governing Formulation',
+        title: isHindi ? 'मुख्य कॉन्सेप्ट और फॉर्मूला' : 'Core Concept & Governing Formulation',
         code: 'Complexity: T(n) = O(log n)  |  Space: O(1)',
         variables: [
-          { name: 'n', desc: 'Number of discrete input elements' }
+          { name: 'n', desc: isHindi ? 'इनपुट तत्वों की संख्या' : 'Number of discrete input elements' }
         ]
       },
       codeExample: {
@@ -632,8 +802,8 @@ class BEngineerApp {
       },
       examQuestions: [
         {
-          q: 'Q1. Explain the primary engineering rationale for this topic.',
-          ans: 'This algorithm guarantees deterministic execution time and satisfies strict memory boundary constraints for high-throughput computing.'
+          q: isHindi ? 'Q1. इस टॉपिक का मुख्य इंजीनियरिंग औचित्य समझाइए।' : 'Q1. Explain the primary engineering rationale for this topic.',
+          ans: isHindi ? 'यह एल्गोरिदम निश्चित निष्पादन समय (execution time) सुनिश्चित करता है और मेमोरी सीमाओं को संतुष्ट करता है।' : 'This algorithm guarantees deterministic execution time and satisfies strict memory boundary constraints for high-throughput computing.'
         }
       ]
     };
@@ -645,7 +815,7 @@ class BEngineerApp {
     const backBtn = document.getElementById('notes-back-to-chapters');
 
     if (bcSubject) bcSubject.textContent = sub.code;
-    if (bcUnit) bcUnit.textContent = `Unit ${unit.unitNum}`;
+    if (bcUnit) bcUnit.textContent = isHindi ? `यूनिट ${unit.unitNum}` : `Unit ${unit.unitNum}`;
     if (bcChapter) bcChapter.textContent = chapter.code;
     if (backBtn) backBtn.href = `#chapters?subject=${sub.id}&unit=${unit.id}`;
 
@@ -654,9 +824,9 @@ class BEngineerApp {
     const subtitleEl = document.getElementById('notes-chapter-subtitle');
     const weightageEl = document.getElementById('notes-chapter-weightage');
 
-    if (titleEl) titleEl.textContent = `${chapter.code}: ${chapter.title}`;
-    if (subtitleEl) subtitleEl.textContent = content.heroSubtitle;
-    if (weightageEl) weightageEl.textContent = `Weightage: ${chapter.weightage}`;
+    if (titleEl) titleEl.textContent = `${chapter.code}: ${chTitle}`;
+    if (subtitleEl) subtitleEl.textContent = content.heroSubtitle || chSubtitle;
+    if (weightageEl) weightageEl.textContent = `${isHindi ? 'अंक भार' : 'Weightage'}: ${chapter.weightage}`;
 
     // Doubt solver button prefill
     const askDoubtBtn = document.getElementById('notes-ask-doubt-btn');
@@ -694,6 +864,7 @@ class BEngineerApp {
     // Formula rendering
     const formulaContainer = document.getElementById('notes-formula-container');
     if (formulaContainer && content.formula) {
+      const copyText = isHindi ? 'कॉपी करें' : 'Copy';
       formulaContainer.innerHTML = `
         <div class="bg-surface-lowest rounded-2xl p-5 sm:p-6 shadow-sm border border-outline-variant/30 flex flex-col gap-3">
           <div class="flex items-center justify-between gap-2">
@@ -703,7 +874,7 @@ class BEngineerApp {
             </h3>
             <button class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-low hover:bg-surface-container text-on-surface-variant text-xs font-semibold copy-btn" data-copy="${content.formula.code}">
               <span class="material-symbols-outlined text-[14px]">content_copy</span>
-              <span>Copy</span>
+              <span>${copyText}</span>
             </button>
           </div>
           <div class="formula-block font-mono font-bold text-xs sm:text-sm">
@@ -719,16 +890,19 @@ class BEngineerApp {
     // Code example rendering
     const codeContainer = document.getElementById('notes-code-container');
     if (codeContainer && content.codeExample) {
+      const copyCodeText = isHindi ? 'कोड कॉपी करें' : 'Copy Code';
+      const blueprintWord = isHindi ? 'इम्प्लीमेंटेशन ब्लूप्रिंट' : 'Implementation Blueprint';
+
       codeContainer.innerHTML = `
         <div class="bg-surface-lowest rounded-2xl p-5 sm:p-6 shadow-sm border border-outline-variant/30 flex flex-col gap-3">
           <div class="flex items-center justify-between gap-2">
             <span class="font-display text-xs sm:text-sm text-on-surface font-bold flex items-center gap-2">
               <span class="material-symbols-outlined text-primary text-[18px]">terminal</span>
-              <span>${content.codeExample.language} Implementation Blueprint</span>
+              <span>${content.codeExample.language} ${blueprintWord}</span>
             </span>
             <button class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-low hover:bg-surface-container text-on-surface-variant text-xs font-semibold copy-btn" data-copy="${encodeURIComponent(content.codeExample.code)}">
               <span class="material-symbols-outlined text-[14px]">content_copy</span>
-              <span>Copy Code</span>
+              <span>${copyCodeText}</span>
             </button>
           </div>
           <pre class="bg-slate-900 text-slate-100 p-3.5 sm:p-4 rounded-xl text-xs sm:text-sm font-mono overflow-x-auto"><code>${content.codeExample.code}</code></pre>
@@ -739,11 +913,13 @@ class BEngineerApp {
     // Exam Questions rendering
     const examContainer = document.getElementById('notes-exam-container');
     if (examContainer && content.examQuestions) {
+      const verifiedSolutionText = isHindi ? 'सत्यापित समाधान:' : 'Verified Solution:';
+
       examContainer.innerHTML = content.examQuestions.map((eq, i) => `
         <div class="bg-surface-lowest rounded-2xl p-4 sm:p-5 shadow-sm border border-outline-variant/30 flex flex-col gap-2">
           <h4 class="font-display text-xs sm:text-sm text-on-surface font-bold">${eq.q}</h4>
           <div class="bg-surface-low p-3 rounded-xl text-xs sm:text-sm text-on-surface-variant leading-relaxed">
-            <strong class="text-primary font-semibold">Verified Solution:</strong> ${eq.ans}
+            <strong class="text-primary font-semibold">${verifiedSolutionText}</strong> ${eq.ans}
           </div>
         </div>
       `).join('');
@@ -772,12 +948,22 @@ class BEngineerApp {
     const sendBtn = document.getElementById('doubt-solver-send-btn');
     const clearBtn = document.getElementById('doubt-solver-clear-btn');
     const suggestedChipsContainer = document.getElementById('doubt-solver-suggested-chips');
+    const isHindi = (window.appState.getState().language || 'en') === 'hi';
 
-    // Render suggested query pills
+    // Render suggested query pills with SVG icons (no emojis)
     if (suggestedChipsContainer) {
-      suggestedChipsContainer.innerHTML = window.DOUBT_SOLVER.suggestedQueries.map(sq => `
-        <button class="px-3 py-1 rounded-full bg-surface-lowest hover:bg-surface-container border border-outline-variant/30 text-xs font-semibold text-primary transition-all whitespace-nowrap suggested-prompt-btn shrink-0">
-          ⚡ ${sq}
+      const queries = isHindi ? [
+        '2D Row-Major Array मेमोरी एड्रेस कैसे निकालें?',
+        'AVL ट्री के 4 रोटेशन कौन से हैं?',
+        'Infix से Postfix रूपांतरण Stack से समझाएं',
+        'QuickSort का समय जटिलता (Time Complexity) विश्लेषण',
+        'Cayley-Hamilton प्रमेय क्या है?'
+      ] : window.DOUBT_SOLVER.suggestedQueries;
+
+      suggestedChipsContainer.innerHTML = queries.map(sq => `
+        <button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-lowest hover:bg-surface-container border border-outline-variant/30 text-xs font-semibold text-primary transition-all whitespace-nowrap suggested-prompt-btn shrink-0" data-query="${sq}">
+          <span class="material-symbols-outlined text-[15px] text-primary">bolt</span>
+          <span>${sq}</span>
         </button>
       `).join('');
 
@@ -796,6 +982,9 @@ class BEngineerApp {
     const renderMessages = () => {
       if (!messagesContainer) return;
       const history = window.appState.getState().chatHistory || [];
+      const verifiedText = isHindi ? '• सत्यापित उत्तर' : '• Verified Solution';
+      const copyText = isHindi ? 'कॉपी करें' : 'Copy';
+
       messagesContainer.innerHTML = history.map(msg => {
         if (msg.sender === 'user') {
           return `
@@ -814,8 +1003,8 @@ class BEngineerApp {
                   <div class="w-6 h-6 rounded-md bg-primary-container text-white flex items-center justify-center shrink-0">
                     <span class="material-symbols-outlined text-[16px]">verified</span>
                   </div>
-                  <span class="font-display text-xs sm:text-sm text-on-surface font-bold">${msg.title || 'BEngineer Doubt Solver'}</span>
-                  <span class="text-outline text-[11px] hidden sm:inline">• Verified Solution</span>
+                  <span class="font-display text-xs sm:text-sm text-on-surface font-bold">${msg.title || 'Beengineer Doubt Solver'}</span>
+                  <span class="text-outline text-[11px] hidden sm:inline">${verifiedText}</span>
                 </div>
                 <div class="text-xs sm:text-sm text-on-surface-variant leading-relaxed flex flex-col gap-2">
                   <p>${msg.text}</p>
@@ -836,11 +1025,11 @@ class BEngineerApp {
                 </div>
                 <div class="flex items-center justify-between pt-2 border-t border-outline-variant/20 text-xs">
                   <button class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface font-semibold transition-colors chat-copy-btn" data-content="${encodeURIComponent(msg.text + (msg.formula ? '\n' + msg.formula : ''))}">
-                    <span class="material-symbols-outlined text-[14px]">content_copy</span><span>Copy</span>
+                    <span class="material-symbols-outlined text-[14px]">content_copy</span><span>${copyText}</span>
                   </button>
-                  <div class="flex items-center gap-1">
-                    <button class="p-1 rounded hover:bg-surface-container text-outline hover:text-primary transition-colors" title="Helpful"><span class="material-symbols-outlined text-[16px]">thumb_up</span></button>
-                    <button class="p-1 rounded hover:bg-surface-container text-outline hover:text-error transition-colors" title="Not helpful"><span class="material-symbols-outlined text-[16px]">thumb_down</span></button>
+                  <div class="flex items-center gap-1 text-outline">
+                    <button class="p-1 rounded hover:bg-surface-container hover:text-primary transition-colors" title="Helpful"><span class="material-symbols-outlined text-[16px]">thumb_up</span></button>
+                    <button class="p-1 rounded hover:bg-surface-container hover:text-error transition-colors" title="Not helpful"><span class="material-symbols-outlined text-[16px]">thumb_down</span></button>
                   </div>
                 </div>
               </div>
@@ -849,30 +1038,36 @@ class BEngineerApp {
         }
       }).join('');
 
-      // Bind copy buttons in chat
+      // Bind chat copy buttons
       messagesContainer.querySelectorAll('.chat-copy-btn').forEach(btn => {
         btn.onclick = () => {
-          const text = decodeURIComponent(btn.getAttribute('data-content'));
-          navigator.clipboard.writeText(text).then(() => {
+          const content = decodeURIComponent(btn.getAttribute('data-content'));
+          navigator.clipboard.writeText(content).then(() => {
             const original = btn.innerHTML;
-            btn.innerHTML = '<span class="material-symbols-outlined text-[14px] text-green-600">check</span>Copied!';
+            btn.innerHTML = '<span class="material-symbols-outlined text-[14px] text-green-600">check</span><span>Copied!</span>';
             setTimeout(() => btn.innerHTML = original, 2000);
           });
         };
       });
 
-      // Scroll to bottom
+      // Scroll messages to bottom
       messagesContainer.scrollTop = messagesContainer.scrollHeight;
     };
 
     renderMessages();
 
-    // Bind Send Button
+    // Prefill query if provided in URL
+    if (prefilledQuery && inputField) {
+      inputField.value = decodeURIComponent(prefilledQuery);
+      this.sendDoubtSolverMessage(inputField.value);
+    }
+
+    // Send button event
     if (sendBtn && inputField) {
       sendBtn.onclick = () => {
-        const q = inputField.value.trim();
-        if (q) {
-          this.sendDoubtSolverMessage(q);
+        const val = inputField.value.trim();
+        if (val) {
+          this.sendDoubtSolverMessage(val);
           inputField.value = '';
         }
       };
@@ -880,41 +1075,36 @@ class BEngineerApp {
       inputField.onkeydown = (e) => {
         if (e.key === 'Enter' && !e.shiftKey) {
           e.preventDefault();
-          const q = inputField.value.trim();
-          if (q) {
-            this.sendDoubtSolverMessage(q);
-            inputField.value = '';
-          }
+          sendBtn.click();
         }
       };
     }
 
-    // Bind Clear Button
+    // Clear chat button
     if (clearBtn) {
       clearBtn.onclick = () => {
-        window.appState.clearChat();
-        renderMessages();
+        if (confirm(isHindi ? 'क्या आप इस बातचीत को साफ़ करना चाहते हैं?' : 'Clear your current Doubt Solver conversation?')) {
+          window.appState.clearChat();
+          renderMessages();
+        }
       };
-    }
-
-    // Handle prefilled query from URL
-    if (prefilledQuery) {
-      inputField.value = prefilledQuery;
-      this.sendDoubtSolverMessage(prefilledQuery);
     }
   }
 
   sendDoubtSolverMessage(queryText) {
-    const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    
-    // Add user message
+    if (!queryText) return;
+
+    // Add user message to state
     window.appState.addChatMessage({
       sender: 'user',
       text: queryText,
-      timestamp: timeStr
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     });
 
-    // Simulate AI thinking and solve
+    // Re-render
+    this.renderDoubtSolver();
+
+    // Generate AI response
     setTimeout(() => {
       const solution = window.DOUBT_SOLVER.solve(queryText);
       window.appState.addChatMessage({
@@ -931,146 +1121,196 @@ class BEngineerApp {
   }
 
   /* -------------------------------------------------------------
-     9. Student Profile (Screen 16)
+     9. Student Profile View (Screen 16)
   ------------------------------------------------------------- */
   renderStudentProfile() {
-    const state = window.appState.getState();
-    const user = state.user;
-
+    const user = window.appState.getState().user;
+    const isHindi = (window.appState.getState().language || 'en') === 'hi';
     const nameInput = document.getElementById('profile-name-input');
     const branchSelect = document.getElementById('profile-branch-select');
-    const universityInput = document.getElementById('profile-university-input');
-    const targetCgpaInput = document.getElementById('profile-target-cgpa');
+    const uniInput = document.getElementById('profile-university-input');
+    const cgpaInput = document.getElementById('profile-target-cgpa');
+    const semContainer = document.getElementById('profile-sem-buttons');
     const saveBtn = document.getElementById('profile-save-btn');
-    const completedCount = document.getElementById('profile-completed-count');
+    const completedCountEl = document.getElementById('profile-completed-count');
 
-    if (nameInput) nameInput.value = user.fullName || user.name || '';
-    if (universityInput) universityInput.value = user.university || 'Technical University';
-    if (targetCgpaInput) targetCgpaInput.value = user.targetCgpa || 9.5;
-    if (completedCount) completedCount.textContent = `${state.completedTopics.length} Topics Mastered`;
+    if (nameInput) nameInput.value = user.name || '';
+    if (branchSelect) branchSelect.value = user.branch || 'CSE';
+    if (uniInput) uniInput.value = user.university || 'State Technical University';
+    if (cgpaInput) cgpaInput.value = user.targetCgpa || 8.5;
 
-    if (branchSelect) {
-      branchSelect.value = user.branch || 'CSE';
+    const completedTopics = window.appState.getState().completedTopics || [];
+    if (completedCountEl) {
+      completedCountEl.textContent = isHindi 
+        ? `${completedTopics.length} टॉपिक्स पूरे किए` 
+        : `${completedTopics.length} Topics Mastered`;
     }
 
+    let selectedYear = user.year || 1;
+    let selectedSem = user.semester || 1;
+
     // Year buttons
-    document.querySelectorAll('.profile-year-btn').forEach(btn => {
-      const y = parseInt(btn.getAttribute('data-year'), 10);
-      if (y === user.year) {
-        btn.className = 'profile-year-btn h-10 rounded-xl bg-primary-container text-white font-bold text-xs sm:text-sm shadow-sm text-center';
-      } else {
-        btn.className = 'profile-year-btn h-10 rounded-xl bg-surface-low border border-outline-variant/30 text-on-surface font-semibold text-xs sm:text-sm hover:bg-surface-container transition-all text-center';
+    const updateYearButtons = () => {
+      document.querySelectorAll('.profile-year-btn').forEach(btn => {
+        const y = parseInt(btn.getAttribute('data-year'), 10);
+        if (y === selectedYear) {
+          btn.className = 'profile-year-btn h-11 rounded-xl text-sm font-semibold bg-primary-container text-white shadow-sm';
+        } else {
+          btn.className = 'profile-year-btn h-11 rounded-xl text-sm font-semibold bg-surface-low border border-outline-variant/30 text-on-surface hover:bg-surface-container transition-all';
+        }
+      });
+
+      // Update Sem options for the selected year
+      if (semContainer) {
+        const semA = (selectedYear - 1) * 2 + 1;
+        const semB = (selectedYear - 1) * 2 + 2;
+        const semWord = isHindi ? 'सेमेस्टर' : 'Semester';
+
+        semContainer.innerHTML = `
+          <button type="button" class="profile-sem-btn h-11 rounded-xl text-sm font-semibold transition-all ${selectedSem === semA ? 'bg-primary-container text-white shadow-sm' : 'bg-surface-low border border-outline-variant/30 text-on-surface hover:bg-surface-container'}" data-sem="${semA}">
+            ${semWord} ${semA}
+          </button>
+          <button type="button" class="profile-sem-btn h-11 rounded-xl text-sm font-semibold transition-all ${selectedSem === semB ? 'bg-primary-container text-white shadow-sm' : 'bg-surface-low border border-outline-variant/30 text-on-surface hover:bg-surface-container'}" data-sem="${semB}">
+            ${semWord} ${semB}
+          </button>
+        `;
+
+        semContainer.querySelectorAll('.profile-sem-btn').forEach(b => {
+          b.onclick = () => {
+            selectedSem = parseInt(b.getAttribute('data-sem'), 10);
+            updateYearButtons();
+          };
+        });
       }
+    };
+
+    document.querySelectorAll('.profile-year-btn').forEach(btn => {
       btn.onclick = () => {
-        window.appState.updateUser({ year: y });
-        this.renderStudentProfile();
+        selectedYear = parseInt(btn.getAttribute('data-year'), 10);
+        selectedSem = (selectedYear - 1) * 2 + 1;
+        updateYearButtons();
       };
     });
 
-    // Semester buttons
-    const semContainer = document.getElementById('profile-sem-buttons');
-    if (semContainer) {
-      const sem1 = (user.year - 1) * 2 + 1;
-      const sem2 = (user.year - 1) * 2 + 2;
-      semContainer.innerHTML = `
-        <button type="button" class="h-10 rounded-xl ${user.semester === sem1 ? 'bg-primary-container text-white font-bold shadow-sm' : 'bg-surface-low border border-outline-variant/30 text-on-surface hover:bg-surface-container font-semibold'} text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all profile-sem-toggle" data-sem="${sem1}">
-          ${user.semester === sem1 ? '<span class="material-symbols-outlined text-[16px]">check</span>' : ''}
-          <span>Semester ${sem1}</span>
-        </button>
-        <button type="button" class="h-10 rounded-xl ${user.semester === sem2 ? 'bg-primary-container text-white font-bold shadow-sm' : 'bg-surface-low border border-outline-variant/30 text-on-surface hover:bg-surface-container font-semibold'} text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all profile-sem-toggle" data-sem="${sem2}">
-          ${user.semester === sem2 ? '<span class="material-symbols-outlined text-[16px]">check</span>' : ''}
-          <span>Semester ${sem2}</span>
-        </button>
-      `;
+    updateYearButtons();
 
-      semContainer.querySelectorAll('.profile-sem-toggle').forEach(b => {
-        b.onclick = () => {
-          const s = parseInt(b.getAttribute('data-sem'), 10);
-          window.appState.updateUser({ semester: s });
-          this.renderStudentProfile();
-        };
-      });
-    }
-
+    // Save profile changes
     if (saveBtn) {
       saveBtn.onclick = () => {
-        const newName = nameInput ? nameInput.value.trim() : user.name;
-        const newBranch = branchSelect ? branchSelect.value : user.branch;
-        const newUniv = universityInput ? universityInput.value.trim() : user.university;
-        const newCgpa = targetCgpaInput ? parseFloat(targetCgpaInput.value) : user.targetCgpa;
-
-        window.appState.updateUser({
-          name: newName.split(' ')[0] || newName,
-          fullName: newName,
-          branch: newBranch,
-          university: newUniv,
-          targetCgpa: newCgpa
-        });
-
-        const original = saveBtn.innerHTML;
-        saveBtn.innerHTML = '<span class="material-symbols-outlined text-[18px]">check</span><span>Saved Successfully!</span>';
-        setTimeout(() => saveBtn.innerHTML = original, 2000);
+        const updated = {
+          name: nameInput ? nameInput.value.trim() : user.name,
+          branch: branchSelect ? branchSelect.value : user.branch,
+          year: selectedYear,
+          semester: selectedSem,
+          university: uniInput ? uniInput.value.trim() : user.university,
+          targetCgpa: cgpaInput ? parseFloat(cgpaInput.value) : user.targetCgpa
+        };
+        window.appState.updateUser(updated);
+        alert(isHindi ? 'विद्यार्थी प्रोफाइल सफलतापूर्वक अपडेट हो गई!' : 'Student profile successfully updated!');
       };
     }
   }
 
   /* -------------------------------------------------------------
-     10. Settings (Screen 17)
+     10. Preferences & Settings View (Screen 17)
   ------------------------------------------------------------- */
   renderSettings() {
-    const state = window.appState.getState();
+    const currentTheme = window.appState.getState().theme || 'light';
+    const currentLang = window.appState.getState().language || 'en';
 
-    // Theme selector
+    // 1. Theme Option Highlights
     document.querySelectorAll('.theme-option-btn').forEach(btn => {
-      const theme = btn.getAttribute('data-theme');
-      if (theme === state.theme) {
-        btn.classList.add('ring-2', 'ring-primary-container', 'border-primary-container');
+      const t = btn.getAttribute('data-theme');
+      if (t === currentTheme) {
+        btn.classList.add('border-primary-container', 'bg-blue-50/50', 'dark:bg-blue-950/40', 'ring-2', 'ring-primary-container/20');
       } else {
-        btn.classList.remove('ring-2', 'ring-primary-container', 'border-primary-container');
+        btn.classList.remove('border-primary-container', 'bg-blue-50/50', 'dark:bg-blue-950/40', 'ring-2', 'ring-primary-container/20');
       }
+
       btn.onclick = () => {
-        window.appState.setTheme(theme);
+        window.appState.setTheme(t);
         this.renderSettings();
       };
     });
 
-    // Reset onboarding demo button
+    // 2. Language Option Highlights (English vs हिन्दी)
+    document.querySelectorAll('.language-option-btn').forEach(btn => {
+      const lang = btn.getAttribute('data-lang');
+      const checkIcon = btn.querySelector(`.lang-check-${lang}`);
+
+      if (lang === currentLang) {
+        btn.classList.add('border-primary-container', 'bg-blue-50/50', 'dark:bg-blue-950/40', 'ring-2', 'ring-primary-container/20');
+        if (checkIcon) checkIcon.classList.remove('hidden');
+      } else {
+        btn.classList.remove('border-primary-container', 'bg-blue-50/50', 'dark:bg-blue-950/40', 'ring-2', 'ring-primary-container/20');
+        if (checkIcon) checkIcon.classList.add('hidden');
+      }
+
+      btn.onclick = () => {
+        window.appState.setLanguage(lang);
+      };
+    });
+
+    // 3. Reset onboarding demo button
     const resetBtn = document.getElementById('settings-reset-demo-btn');
     if (resetBtn) {
       resetBtn.onclick = () => {
-        if (confirm('Reset your profile and restart the onboarding wizard?')) {
-          window.appState.resetDemo();
-          window.location.hash = '#onboarding';
+        const isHindi = currentLang === 'hi';
+        if (confirm(isHindi ? 'अपनी प्रोफाइल रीसेट करें और ऑनबोर्डिंग दोबारा चलाएं?' : 'Reset your profile and replay the onboarding wizard?')) {
+          window.appState.setOnboarded(false);
+          window.location.hash = '#splash';
         }
       };
     }
   }
 
   /* -------------------------------------------------------------
-     11. Global Search Handler
+     11. Global Search Engine
   ------------------------------------------------------------- */
   handleGlobalSearch(query) {
+    const q = query.trim().toLowerCase();
     const dropdown = document.getElementById('global-search-dropdown');
     if (!dropdown) return;
 
-    const q = query.toLowerCase().trim();
     if (!q) {
       dropdown.classList.add('hidden');
+      dropdown.innerHTML = '';
       return;
     }
 
     const results = [];
+    const isHindi = (window.appState.getState().language || 'en') === 'hi';
+
+    // Search subjects, units, chapters
     for (const sub of window.SYLLABUS_DATA.subjects) {
-      if (sub.name.toLowerCase().includes(q) || sub.code.toLowerCase().includes(q) || sub.description.toLowerCase().includes(q)) {
-        results.push({ type: 'Subject', title: `${sub.code} ${sub.name}`, link: `#units?subject=${sub.id}`, icon: 'menu_book' });
+      const subName = window.I18N ? window.I18N.getSubjectName(sub) : sub.name;
+      if (sub.name.toLowerCase().includes(q) || sub.code.toLowerCase().includes(q) || subName.toLowerCase().includes(q)) {
+        results.push({ 
+          type: isHindi ? 'विषय (Subject)' : 'Subject', 
+          title: `${sub.code} — ${subName}`, 
+          link: `#units?subject=${sub.id}`, 
+          icon: 'menu_book' 
+        });
       }
       for (const unit of sub.units) {
-        if (unit.name.toLowerCase().includes(q) || unit.description.toLowerCase().includes(q)) {
-          results.push({ type: 'Unit', title: `Unit ${unit.unitNum}: ${unit.name} (${sub.code})`, link: `#chapters?subject=${sub.id}&unit=${unit.id}`, icon: 'folder' });
+        const uName = window.I18N ? window.I18N.getUnitName(sub.id, unit) : `Unit ${unit.unitNum}: ${unit.name}`;
+        if (unit.name.toLowerCase().includes(q) || unit.description.toLowerCase().includes(q) || uName.toLowerCase().includes(q)) {
+          results.push({ 
+            type: isHindi ? 'यूनिट (Unit)' : 'Unit', 
+            title: uName, 
+            link: `#chapters?subject=${sub.id}&unit=${unit.id}`, 
+            icon: 'folder' 
+          });
         }
         for (const ch of unit.chapters) {
-          if (ch.title.toLowerCase().includes(q) || ch.summary.toLowerCase().includes(q)) {
-            results.push({ type: 'Chapter & Notes', title: `${ch.code}: ${ch.title}`, link: `#notes?subject=${sub.id}&unit=${unit.id}&chapter=${ch.id}`, icon: 'article' });
+          const chTitle = window.I18N ? window.I18N.getChapterTitle(sub.id, unit.id, ch) : ch.title;
+          if (ch.title.toLowerCase().includes(q) || ch.summary.toLowerCase().includes(q) || chTitle.toLowerCase().includes(q)) {
+            results.push({ 
+              type: isHindi ? 'चैप्टर एवं नोट्स' : 'Chapter & Notes', 
+              title: `${ch.code}: ${chTitle}`, 
+              link: `#notes?subject=${sub.id}&unit=${unit.id}&chapter=${ch.id}`, 
+              icon: 'article' 
+            });
           }
         }
       }
@@ -1079,16 +1319,23 @@ class BEngineerApp {
     // Also check doubt solver formulas
     for (const item of window.DOUBT_SOLVER.knowledgeBase) {
       if (item.title.toLowerCase().includes(q) || item.keywords.some(k => k.includes(q))) {
-        results.push({ type: 'AI Formula Solution', title: item.title, link: `#doubt-solver?q=${encodeURIComponent(item.title)}`, icon: 'functions' });
+        results.push({ 
+          type: isHindi ? 'AI फॉर्मूला समाधान' : 'AI Formula Solution', 
+          title: item.title, 
+          link: `#doubt-solver?q=${encodeURIComponent(item.title)}`, 
+          icon: 'functions' 
+        });
       }
     }
 
     if (results.length === 0) {
+      const noResults = window.I18N ? window.I18N.t('noResults') : 'No direct curriculum match found.';
+      const askAi = window.I18N ? window.I18N.t('askAiSearch') : 'Ask Beengineer Doubt Solver for';
       dropdown.innerHTML = `
         <div class="p-4 text-center text-xs sm:text-sm text-outline">
-          No direct curriculum match found.
-          <a href="#doubt-solver?q=${encodeURIComponent(query)}" class="text-primary font-semibold block mt-1 hover:underline">
-            Ask BEngineer Doubt Solver for "${query}" →
+          ${noResults}
+          <a href="#doubt-solver?q=${encodeURIComponent(query)}" class="text-primary dark:text-blue-400 font-semibold block mt-1 hover:underline">
+            ${askAi} "${query}" →
           </a>
         </div>
       `;
@@ -1099,7 +1346,7 @@ class BEngineerApp {
             <span class="material-symbols-outlined text-[16px]">${r.icon}</span>
           </div>
           <div class="flex flex-col min-w-0">
-            <span class="text-[10px] text-primary font-bold uppercase tracking-wider">${r.type}</span>
+            <span class="text-[10px] text-primary dark:text-blue-400 font-bold uppercase tracking-wider">${r.type}</span>
             <span class="text-xs sm:text-sm font-semibold text-on-surface truncate">${r.title}</span>
           </div>
         </a>
@@ -1111,4 +1358,4 @@ class BEngineerApp {
 }
 
 // Instantiate global app coordinator
-window.bEngineerApp = new BEngineerApp();
+window.beengineerApp = new BeengineerApp();

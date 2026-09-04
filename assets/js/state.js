@@ -1,6 +1,6 @@
 /**
- * BEngineer — State Management Module
- * Manages user profile, onboarding state, topic progress, bookmarks, and local persistence.
+ * Beengineer — State Management Module
+ * Manages user profile, onboarding state, topic progress, bookmarks, theme, language, and local persistence.
  */
 
 const STORAGE_KEY = 'beengineer_state_v1';
@@ -20,7 +20,8 @@ const DEFAULT_STATE = {
   isNewUserState: false,
   completedTopics: ['cs101_u1_c1', 'cs101_u1_c2'],
   bookmarkedTopics: ['cs101_u1_c3'],
-  theme: 'light',
+  theme: 'light', // 'light' | 'dark' | 'system'
+  language: 'en', // 'en' | 'hi'
   notificationsEnabled: true,
   chatHistory: [
     {
@@ -54,6 +55,7 @@ class StateManager {
   constructor() {
     this.state = this.loadState();
     this.listeners = [];
+    this.initSystemThemeListener();
   }
 
   loadState() {
@@ -162,13 +164,34 @@ class StateManager {
     this.applyTheme();
   }
 
+  initSystemThemeListener() {
+    if (window.matchMedia) {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+        if (this.state.theme === 'system') {
+          this.applyTheme();
+        }
+      });
+    }
+  }
+
   applyTheme() {
-    const theme = this.state.theme;
-    if (theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+    const theme = this.state.theme || 'light';
+    const isDark = theme === 'dark' || (theme === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    if (isDark) {
       document.documentElement.classList.add('dark');
     } else {
       document.documentElement.classList.remove('dark');
     }
+  }
+
+  setLanguage(lang) {
+    this.state.language = lang === 'hi' ? 'hi' : 'en';
+    this.saveState();
+  }
+
+  toggleLanguage() {
+    const nextLang = this.state.language === 'hi' ? 'en' : 'hi';
+    this.setLanguage(nextLang);
   }
 
   resetDemo() {

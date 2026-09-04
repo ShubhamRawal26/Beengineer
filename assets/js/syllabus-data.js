@@ -1,5 +1,5 @@
 /**
- * BEngineer — Academic Syllabus & Curriculum Database
+ * Beengineer — Academic Syllabus & Curriculum Database
  * Contains rich subject data, units, chapters, subtopics, formulas, and notes.
  */
 

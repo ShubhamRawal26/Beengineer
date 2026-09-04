@@ -1,0 +1,13 @@
+{
+  "name": "beengineer",
+  "version": "1.0.0",
+  "description": "Beengineer — The Precision Academic OS for Engineers",
+  "main": "index.html",
+  "scripts": {
+    "build:css": "tailwindcss -i ./assets/css/input.css -o ./assets/css/tailwind.css --minify",
+    "watch:css": "tailwindcss -i ./assets/css/input.css -o ./assets/css/tailwind.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
+  }
+}
