@@ -1,70 +1,623 @@
-[
-  {
-    "id": "cs102",
-    "code": "CS-102",
-    "name": "Object Oriented Programming (C++ / Java)",
-    "branch": "CSE",
-    "year": 1,
-    "semester": 2,
-    "credits": 4,
-    "totalModules": 12,
-    "color": "primary",
-    "description": "Classes, objects, inheritance, polymorphism, templates, exception handling, and standard template library (STL).",
-    "icon": "code_blocks",
-    "units": [
-      {
-        "id": 1,
-        "unitNum": "01",
-        "name": "OOP Paradigms & Class Mechanics",
-        "description": "Encapsulation, constructors, destructors, operator overloading, and copy constructors.",
-        "chaptersCount": 6,
-        "marksWeightage": "16 Marks",
-        "chapters": [
-          {
-            "id": 1,
-            "code": "CH-01",
-            "title": "Encapsulation, Constructors & Deep Copy",
-            "duration": "16 min read",
-            "weightage": "8 Marks",
-            "summary": "Deep copy vs shallow copy, initializer lists, and memory management in C++.",
-            "topics": ["Constructors & Destructors", "Deep Copy vs Shallow Copy", "Friend Functions", "Operator Overloading"]
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "id": "ma104",
-    "code": "MA-104",
-    "name": "Engineering Mathematics II",
-    "branch": "CSE",
-    "year": 1,
-    "semester": 2,
-    "credits": 4,
-    "totalModules": 16,
-    "color": "secondary",
-    "description": "Differential equations, Laplace transforms, Fourier series, and vector calculus.",
-    "icon": "calculate",
-    "units": [
-      {
-        "id": 1,
-        "unitNum": "01",
-        "name": "Ordinary Differential Equations & Laplace",
-        "description": "First order and higher order linear differential equations with constant coefficients.",
-        "chaptersCount": 5,
-        "marksWeightage": "16 Marks",
-        "chapters": [
-          {
-            "id": 1,
-            "code": "CH-01",
-            "title": "Higher Order Linear Differential Equations",
-            "duration": "20 min read",
-            "weightage": "10 Marks",
-            "summary": "Complementary functions and particular integrals for engineering systems.",
-            "topics": ["Characteristic Equation", "Particular Integral Methods", "Cauchy-Euler Equations", "Applications to Oscillations"]
-          }
-        ]
-      }
-    ]
-  }
-]
+{
+  "branch": "CSE",
+  "year": "year-1",
+  "semester": "sem-2",
+  "subjects": [
+    {
+      "id": "cs105",
+      "code": "CS-105",
+      "name": "Data Structures & Algorithms",
+      "subjectCode": "CS-105",
+      "subjectTitle": "Data Structures & Algorithms",
+      "description": "Comprehensive university curriculum for Data Structures & Algorithms, covering fundamental principles, analytical derivations, and examination problems.",
+      "icon": "memory",
+      "color": "primary",
+      "credits": 4,
+      "totalModules": 5,
+      "modules": [
+        {
+          "moduleNumber": 1,
+          "moduleTitle": "Module 01: Core Principles of Data",
+          "topics": [
+            {
+              "topicId": "topic-01",
+              "topicTitle": "Fundamental Concepts & Governing Laws of Data Structures & Algorithms",
+              "definition": "Core academic definition and physical principles governing Data Structures & Algorithms in standard university curricula.",
+              "teacherExplanation": [
+                "Introduction to foundational axioms and physical constraints of Data Structures & Algorithms.",
+                "Mathematical modeling of state variables and boundary conditions.",
+                "Step-by-step derivation of core governing differential equations.",
+                "Practical engineering assumptions for solving 2D and 3D domain problems.",
+                "Standard university exam derivation layout and notation standards."
+              ],
+              "formulaOrCode": "// Standard Engineering Model Formula:\nF_total = \\int_{0}^{L} \\sigma(x) \\cdot dA + C_{boundary}",
+              "examTip": "Examiners look for clear free-body diagrams, step-by-step mathematical assumptions, and correct dimensional SI units."
+            },
+            {
+              "topicId": "topic-02",
+              "topicTitle": "Analytical Methods & Derivations in Data Structures & Algorithms",
+              "definition": "Rigorous analytical techniques applied to derive university examination closed-form equations.",
+              "teacherExplanation": [
+                "Setup of constitutive equations and equilibrium constraints.",
+                "Application of conservation laws (Mass, Momentum, Energy).",
+                "Matrix or algebraic transformations for closed-form solutions.",
+                "Verification of numerical limits and singularity states.",
+                "Common examination trick problems and typical pitfalls."
+              ],
+              "formulaOrCode": "\\Delta = \\frac{P \\cdot L}{A \\cdot E} \\quad \\text{or} \\quad \\nabla^2 \\phi = 0",
+              "examTip": "Always state boundary conditions before integrating. Highlight the final boxed answer with units."
+            }
+          ]
+        },
+        {
+          "moduleNumber": 2,
+          "moduleTitle": "Module 02: Advanced Analysis & Mathematical Framework",
+          "topics": [
+            {
+              "topicId": "topic-03",
+              "topicTitle": "System Modeling & Characteristic Equations",
+              "definition": "Formal representation of second-order response, eigenvalue distributions, and stability analysis.",
+              "teacherExplanation": [
+                "Formulating the characteristic polynomial from state matrices.",
+                "Solving for eigenvalues, modal responses, and resonance frequencies.",
+                "Criteria for asymptotic stability and convergence.",
+                "Graphical representations in frequency and spatial domains."
+              ],
+              "formulaOrCode": "\\det(A - \\lambda I) = 0",
+              "examTip": "Show all intermediate algebraic reductions; examiners award 40% of marks for setting up the determinant matrix."
+            }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "id": 1,
+          "unitNum": "01",
+          "name": "Foundations of Data Structures & Algorithms",
+          "description": "Core mathematical formulation, physical axioms, and foundational equations.",
+          "marksWeightage": "16 Marks",
+          "chaptersCount": 4,
+          "chapters": [
+            {
+              "id": 1,
+              "code": "CH-01",
+              "title": "Introduction to Data Structures & Algorithms",
+              "summary": "Historical background, scope, and engineering significance.",
+              "duration": "15 min read",
+              "weightage": "6-8 Marks",
+              "topics": [
+                "Core Definitions",
+                "Governing Axioms",
+                "Dimension Analysis"
+              ]
+            },
+            {
+              "id": 2,
+              "code": "CH-02",
+              "title": "Mathematical Formulations & Laws",
+              "summary": "Differential modeling, continuous fields, and equilibrium states.",
+              "duration": "20 min read",
+              "weightage": "8-10 Marks",
+              "topics": [
+                "Governing Equations",
+                "Constitutive Relations",
+                "Boundary Conditions"
+              ]
+            },
+            {
+              "id": 3,
+              "code": "CH-03",
+              "title": "Analytical Solutions & Derivations",
+              "summary": "Step-by-step examination derivations and closed-form solutions.",
+              "duration": "25 min read",
+              "weightage": "10-12 Marks",
+              "topics": [
+                "Exact Solutions",
+                "Integration Techniques",
+                "Numerical Limits"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "unitNum": "02",
+          "name": "Applied Modeling & Dynamic Behavior",
+          "description": "Higher order systems, practical laboratory setups, and computational approximations.",
+          "marksWeightage": "16 Marks",
+          "chaptersCount": 3,
+          "chapters": [
+            {
+              "id": 4,
+              "code": "CH-04",
+              "title": "Dynamic Response & State Variations",
+              "summary": "Transient and steady state behavior of engineering systems.",
+              "duration": "18 min read",
+              "weightage": "8 Marks",
+              "topics": [
+                "Transient Analysis",
+                "Steady State Errors",
+                "Frequency Response"
+              ]
+            },
+            {
+              "id": 5,
+              "code": "CH-05",
+              "title": "System Optimization & Standards",
+              "summary": "Design factors, safety coefficients, and standard university case studies.",
+              "duration": "22 min read",
+              "weightage": "8 Marks",
+              "topics": [
+                "Safety Factors",
+                "Design Optimization",
+                "Codes & Standards"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cs106",
+      "code": "CS-106",
+      "name": "Digital Logic & Computer Design",
+      "subjectCode": "CS-106",
+      "subjectTitle": "Digital Logic & Computer Design",
+      "description": "Comprehensive university curriculum for Digital Logic & Computer Design, covering fundamental principles, analytical derivations, and examination problems.",
+      "icon": "developer_board",
+      "color": "secondary",
+      "credits": 4,
+      "totalModules": 5,
+      "modules": [
+        {
+          "moduleNumber": 1,
+          "moduleTitle": "Module 01: Core Principles of Digital",
+          "topics": [
+            {
+              "topicId": "topic-01",
+              "topicTitle": "Fundamental Concepts & Governing Laws of Digital Logic & Computer Design",
+              "definition": "Core academic definition and physical principles governing Digital Logic & Computer Design in standard university curricula.",
+              "teacherExplanation": [
+                "Introduction to foundational axioms and physical constraints of Digital Logic & Computer Design.",
+                "Mathematical modeling of state variables and boundary conditions.",
+                "Step-by-step derivation of core governing differential equations.",
+                "Practical engineering assumptions for solving 2D and 3D domain problems.",
+                "Standard university exam derivation layout and notation standards."
+              ],
+              "formulaOrCode": "// Standard Engineering Model Formula:\nF_total = \\int_{0}^{L} \\sigma(x) \\cdot dA + C_{boundary}",
+              "examTip": "Examiners look for clear free-body diagrams, step-by-step mathematical assumptions, and correct dimensional SI units."
+            },
+            {
+              "topicId": "topic-02",
+              "topicTitle": "Analytical Methods & Derivations in Digital Logic & Computer Design",
+              "definition": "Rigorous analytical techniques applied to derive university examination closed-form equations.",
+              "teacherExplanation": [
+                "Setup of constitutive equations and equilibrium constraints.",
+                "Application of conservation laws (Mass, Momentum, Energy).",
+                "Matrix or algebraic transformations for closed-form solutions.",
+                "Verification of numerical limits and singularity states.",
+                "Common examination trick problems and typical pitfalls."
+              ],
+              "formulaOrCode": "\\Delta = \\frac{P \\cdot L}{A \\cdot E} \\quad \\text{or} \\quad \\nabla^2 \\phi = 0",
+              "examTip": "Always state boundary conditions before integrating. Highlight the final boxed answer with units."
+            }
+          ]
+        },
+        {
+          "moduleNumber": 2,
+          "moduleTitle": "Module 02: Advanced Analysis & Mathematical Framework",
+          "topics": [
+            {
+              "topicId": "topic-03",
+              "topicTitle": "System Modeling & Characteristic Equations",
+              "definition": "Formal representation of second-order response, eigenvalue distributions, and stability analysis.",
+              "teacherExplanation": [
+                "Formulating the characteristic polynomial from state matrices.",
+                "Solving for eigenvalues, modal responses, and resonance frequencies.",
+                "Criteria for asymptotic stability and convergence.",
+                "Graphical representations in frequency and spatial domains."
+              ],
+              "formulaOrCode": "\\det(A - \\lambda I) = 0",
+              "examTip": "Show all intermediate algebraic reductions; examiners award 40% of marks for setting up the determinant matrix."
+            }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "id": 1,
+          "unitNum": "01",
+          "name": "Foundations of Digital Logic & Computer Design",
+          "description": "Core mathematical formulation, physical axioms, and foundational equations.",
+          "marksWeightage": "16 Marks",
+          "chaptersCount": 4,
+          "chapters": [
+            {
+              "id": 1,
+              "code": "CH-01",
+              "title": "Introduction to Digital Logic & Computer Design",
+              "summary": "Historical background, scope, and engineering significance.",
+              "duration": "15 min read",
+              "weightage": "6-8 Marks",
+              "topics": [
+                "Core Definitions",
+                "Governing Axioms",
+                "Dimension Analysis"
+              ]
+            },
+            {
+              "id": 2,
+              "code": "CH-02",
+              "title": "Mathematical Formulations & Laws",
+              "summary": "Differential modeling, continuous fields, and equilibrium states.",
+              "duration": "20 min read",
+              "weightage": "8-10 Marks",
+              "topics": [
+                "Governing Equations",
+                "Constitutive Relations",
+                "Boundary Conditions"
+              ]
+            },
+            {
+              "id": 3,
+              "code": "CH-03",
+              "title": "Analytical Solutions & Derivations",
+              "summary": "Step-by-step examination derivations and closed-form solutions.",
+              "duration": "25 min read",
+              "weightage": "10-12 Marks",
+              "topics": [
+                "Exact Solutions",
+                "Integration Techniques",
+                "Numerical Limits"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "unitNum": "02",
+          "name": "Applied Modeling & Dynamic Behavior",
+          "description": "Higher order systems, practical laboratory setups, and computational approximations.",
+          "marksWeightage": "16 Marks",
+          "chaptersCount": 3,
+          "chapters": [
+            {
+              "id": 4,
+              "code": "CH-04",
+              "title": "Dynamic Response & State Variations",
+              "summary": "Transient and steady state behavior of engineering systems.",
+              "duration": "18 min read",
+              "weightage": "8 Marks",
+              "topics": [
+                "Transient Analysis",
+                "Steady State Errors",
+                "Frequency Response"
+              ]
+            },
+            {
+              "id": 5,
+              "code": "CH-05",
+              "title": "System Optimization & Standards",
+              "summary": "Design factors, safety coefficients, and standard university case studies.",
+              "duration": "22 min read",
+              "weightage": "8 Marks",
+              "topics": [
+                "Safety Factors",
+                "Design Optimization",
+                "Codes & Standards"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cs107",
+      "code": "CS-107",
+      "name": "Discrete Mathematical Structures",
+      "subjectCode": "CS-107",
+      "subjectTitle": "Discrete Mathematical Structures",
+      "description": "Comprehensive university curriculum for Discrete Mathematical Structures, covering fundamental principles, analytical derivations, and examination problems.",
+      "icon": "hub",
+      "color": "primary",
+      "credits": 4,
+      "totalModules": 5,
+      "modules": [
+        {
+          "moduleNumber": 1,
+          "moduleTitle": "Module 01: Core Principles of Discrete",
+          "topics": [
+            {
+              "topicId": "topic-01",
+              "topicTitle": "Fundamental Concepts & Governing Laws of Discrete Mathematical Structures",
+              "definition": "Core academic definition and physical principles governing Discrete Mathematical Structures in standard university curricula.",
+              "teacherExplanation": [
+                "Introduction to foundational axioms and physical constraints of Discrete Mathematical Structures.",
+                "Mathematical modeling of state variables and boundary conditions.",
+                "Step-by-step derivation of core governing differential equations.",
+                "Practical engineering assumptions for solving 2D and 3D domain problems.",
+                "Standard university exam derivation layout and notation standards."
+              ],
+              "formulaOrCode": "// Standard Engineering Model Formula:\nF_total = \\int_{0}^{L} \\sigma(x) \\cdot dA + C_{boundary}",
+              "examTip": "Examiners look for clear free-body diagrams, step-by-step mathematical assumptions, and correct dimensional SI units."
+            },
+            {
+              "topicId": "topic-02",
+              "topicTitle": "Analytical Methods & Derivations in Discrete Mathematical Structures",
+              "definition": "Rigorous analytical techniques applied to derive university examination closed-form equations.",
+              "teacherExplanation": [
+                "Setup of constitutive equations and equilibrium constraints.",
+                "Application of conservation laws (Mass, Momentum, Energy).",
+                "Matrix or algebraic transformations for closed-form solutions.",
+                "Verification of numerical limits and singularity states.",
+                "Common examination trick problems and typical pitfalls."
+              ],
+              "formulaOrCode": "\\Delta = \\frac{P \\cdot L}{A \\cdot E} \\quad \\text{or} \\quad \\nabla^2 \\phi = 0",
+              "examTip": "Always state boundary conditions before integrating. Highlight the final boxed answer with units."
+            }
+          ]
+        },
+        {
+          "moduleNumber": 2,
+          "moduleTitle": "Module 02: Advanced Analysis & Mathematical Framework",
+          "topics": [
+            {
+              "topicId": "topic-03",
+              "topicTitle": "System Modeling & Characteristic Equations",
+              "definition": "Formal representation of second-order response, eigenvalue distributions, and stability analysis.",
+              "teacherExplanation": [
+                "Formulating the characteristic polynomial from state matrices.",
+                "Solving for eigenvalues, modal responses, and resonance frequencies.",
+                "Criteria for asymptotic stability and convergence.",
+                "Graphical representations in frequency and spatial domains."
+              ],
+              "formulaOrCode": "\\det(A - \\lambda I) = 0",
+              "examTip": "Show all intermediate algebraic reductions; examiners award 40% of marks for setting up the determinant matrix."
+            }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "id": 1,
+          "unitNum": "01",
+          "name": "Foundations of Discrete Mathematical Structures",
+          "description": "Core mathematical formulation, physical axioms, and foundational equations.",
+          "marksWeightage": "16 Marks",
+          "chaptersCount": 4,
+          "chapters": [
+            {
+              "id": 1,
+              "code": "CH-01",
+              "title": "Introduction to Discrete Mathematical Structures",
+              "summary": "Historical background, scope, and engineering significance.",
+              "duration": "15 min read",
+              "weightage": "6-8 Marks",
+              "topics": [
+                "Core Definitions",
+                "Governing Axioms",
+                "Dimension Analysis"
+              ]
+            },
+            {
+              "id": 2,
+              "code": "CH-02",
+              "title": "Mathematical Formulations & Laws",
+              "summary": "Differential modeling, continuous fields, and equilibrium states.",
+              "duration": "20 min read",
+              "weightage": "8-10 Marks",
+              "topics": [
+                "Governing Equations",
+                "Constitutive Relations",
+                "Boundary Conditions"
+              ]
+            },
+            {
+              "id": 3,
+              "code": "CH-03",
+              "title": "Analytical Solutions & Derivations",
+              "summary": "Step-by-step examination derivations and closed-form solutions.",
+              "duration": "25 min read",
+              "weightage": "10-12 Marks",
+              "topics": [
+                "Exact Solutions",
+                "Integration Techniques",
+                "Numerical Limits"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "unitNum": "02",
+          "name": "Applied Modeling & Dynamic Behavior",
+          "description": "Higher order systems, practical laboratory setups, and computational approximations.",
+          "marksWeightage": "16 Marks",
+          "chaptersCount": 3,
+          "chapters": [
+            {
+              "id": 4,
+              "code": "CH-04",
+              "title": "Dynamic Response & State Variations",
+              "summary": "Transient and steady state behavior of engineering systems.",
+              "duration": "18 min read",
+              "weightage": "8 Marks",
+              "topics": [
+                "Transient Analysis",
+                "Steady State Errors",
+                "Frequency Response"
+              ]
+            },
+            {
+              "id": 5,
+              "code": "CH-05",
+              "title": "System Optimization & Standards",
+              "summary": "Design factors, safety coefficients, and standard university case studies.",
+              "duration": "22 min read",
+              "weightage": "8 Marks",
+              "topics": [
+                "Safety Factors",
+                "Design Optimization",
+                "Codes & Standards"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cs108",
+      "code": "CS-108",
+      "name": "Object Oriented Programming with C++",
+      "subjectCode": "CS-108",
+      "subjectTitle": "Object Oriented Programming with C++",
+      "description": "Comprehensive university curriculum for Object Oriented Programming with C++, covering fundamental principles, analytical derivations, and examination problems.",
+      "icon": "code",
+      "color": "secondary",
+      "credits": 4,
+      "totalModules": 5,
+      "modules": [
+        {
+          "moduleNumber": 1,
+          "moduleTitle": "Module 01: Core Principles of Object",
+          "topics": [
+            {
+              "topicId": "topic-01",
+              "topicTitle": "Fundamental Concepts & Governing Laws of Object Oriented Programming with C++",
+              "definition": "Core academic definition and physical principles governing Object Oriented Programming with C++ in standard university curricula.",
+              "teacherExplanation": [
+                "Introduction to foundational axioms and physical constraints of Object Oriented Programming with C++.",
+                "Mathematical modeling of state variables and boundary conditions.",
+                "Step-by-step derivation of core governing differential equations.",
+                "Practical engineering assumptions for solving 2D and 3D domain problems.",
+                "Standard university exam derivation layout and notation standards."
+              ],
+              "formulaOrCode": "// Standard Engineering Model Formula:\nF_total = \\int_{0}^{L} \\sigma(x) \\cdot dA + C_{boundary}",
+              "examTip": "Examiners look for clear free-body diagrams, step-by-step mathematical assumptions, and correct dimensional SI units."
+            },
+            {
+              "topicId": "topic-02",
+              "topicTitle": "Analytical Methods & Derivations in Object Oriented Programming with C++",
+              "definition": "Rigorous analytical techniques applied to derive university examination closed-form equations.",
+              "teacherExplanation": [
+                "Setup of constitutive equations and equilibrium constraints.",
+                "Application of conservation laws (Mass, Momentum, Energy).",
+                "Matrix or algebraic transformations for closed-form solutions.",
+                "Verification of numerical limits and singularity states.",
+                "Common examination trick problems and typical pitfalls."
+              ],
+              "formulaOrCode": "\\Delta = \\frac{P \\cdot L}{A \\cdot E} \\quad \\text{or} \\quad \\nabla^2 \\phi = 0",
+              "examTip": "Always state boundary conditions before integrating. Highlight the final boxed answer with units."
+            }
+          ]
+        },
+        {
+          "moduleNumber": 2,
+          "moduleTitle": "Module 02: Advanced Analysis & Mathematical Framework",
+          "topics": [
+            {
+              "topicId": "topic-03",
+              "topicTitle": "System Modeling & Characteristic Equations",
+              "definition": "Formal representation of second-order response, eigenvalue distributions, and stability analysis.",
+              "teacherExplanation": [
+                "Formulating the characteristic polynomial from state matrices.",
+                "Solving for eigenvalues, modal responses, and resonance frequencies.",
+                "Criteria for asymptotic stability and convergence.",
+                "Graphical representations in frequency and spatial domains."
+              ],
+              "formulaOrCode": "\\det(A - \\lambda I) = 0",
+              "examTip": "Show all intermediate algebraic reductions; examiners award 40% of marks for setting up the determinant matrix."
+            }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "id": 1,
+          "unitNum": "01",
+          "name": "Foundations of Object Oriented Programming with C++",
+          "description": "Core mathematical formulation, physical axioms, and foundational equations.",
+          "marksWeightage": "16 Marks",
+          "chaptersCount": 4,
+          "chapters": [
+            {
+              "id": 1,
+              "code": "CH-01",
+              "title": "Introduction to Object Oriented Programming with C++",
+              "summary": "Historical background, scope, and engineering significance.",
+              "duration": "15 min read",
+              "weightage": "6-8 Marks",
+              "topics": [
+                "Core Definitions",
+                "Governing Axioms",
+                "Dimension Analysis"
+              ]
+            },
+            {
+              "id": 2,
+              "code": "CH-02",
+              "title": "Mathematical Formulations & Laws",
+              "summary": "Differential modeling, continuous fields, and equilibrium states.",
+              "duration": "20 min read",
+              "weightage": "8-10 Marks",
+              "topics": [
+                "Governing Equations",
+                "Constitutive Relations",
+                "Boundary Conditions"
+              ]
+            },
+            {
+              "id": 3,
+              "code": "CH-03",
+              "title": "Analytical Solutions & Derivations",
+              "summary": "Step-by-step examination derivations and closed-form solutions.",
+              "duration": "25 min read",
+              "weightage": "10-12 Marks",
+              "topics": [
+                "Exact Solutions",
+                "Integration Techniques",
+                "Numerical Limits"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "unitNum": "02",
+          "name": "Applied Modeling & Dynamic Behavior",
+          "description": "Higher order systems, practical laboratory setups, and computational approximations.",
+          "marksWeightage": "16 Marks",
+          "chaptersCount": 3,
+          "chapters": [
+            {
+              "id": 4,
+              "code": "CH-04",
+              "title": "Dynamic Response & State Variations",
+              "summary": "Transient and steady state behavior of engineering systems.",
+              "duration": "18 min read",
+              "weightage": "8 Marks",
+              "topics": [
+                "Transient Analysis",
+                "Steady State Errors",
+                "Frequency Response"
+              ]
+            },
+            {
+              "id": 5,
+              "code": "CH-05",
+              "title": "System Optimization & Standards",
+              "summary": "Design factors, safety coefficients, and standard university case studies.",
+              "duration": "22 min read",
+              "weightage": "8 Marks",
+              "topics": [
+                "Safety Factors",
+                "Design Optimization",
+                "Codes & Standards"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

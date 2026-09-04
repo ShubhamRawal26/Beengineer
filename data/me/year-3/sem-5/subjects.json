@@ -1,0 +1,623 @@
+{
+  "branch": "ME",
+  "year": "year-3",
+  "semester": "sem-5",
+  "subjects": [
+    {
+      "id": "me301",
+      "code": "ME-301",
+      "name": "Design of Machine Elements II (Gears & Shafts)",
+      "subjectCode": "ME-301",
+      "subjectTitle": "Design of Machine Elements II (Gears & Shafts)",
+      "description": "Comprehensive university curriculum for Design of Machine Elements II (Gears & Shafts), covering fundamental principles, analytical derivations, and examination problems.",
+      "icon": "settings_applications",
+      "color": "primary",
+      "credits": 4,
+      "totalModules": 5,
+      "modules": [
+        {
+          "moduleNumber": 1,
+          "moduleTitle": "Module 01: Core Principles of Design",
+          "topics": [
+            {
+              "topicId": "topic-01",
+              "topicTitle": "Fundamental Concepts & Governing Laws of Design of Machine Elements II (Gears & Shafts)",
+              "definition": "Core academic definition and physical principles governing Design of Machine Elements II (Gears & Shafts) in standard university curricula.",
+              "teacherExplanation": [
+                "Introduction to foundational axioms and physical constraints of Design of Machine Elements II (Gears & Shafts).",
+                "Mathematical modeling of state variables and boundary conditions.",
+                "Step-by-step derivation of core governing differential equations.",
+                "Practical engineering assumptions for solving 2D and 3D domain problems.",
+                "Standard university exam derivation layout and notation standards."
+              ],
+              "formulaOrCode": "// Standard Engineering Model Formula:\nF_total = \\int_{0}^{L} \\sigma(x) \\cdot dA + C_{boundary}",
+              "examTip": "Examiners look for clear free-body diagrams, step-by-step mathematical assumptions, and correct dimensional SI units."
+            },
+            {
+              "topicId": "topic-02",
+              "topicTitle": "Analytical Methods & Derivations in Design of Machine Elements II (Gears & Shafts)",
+              "definition": "Rigorous analytical techniques applied to derive university examination closed-form equations.",
+              "teacherExplanation": [
+                "Setup of constitutive equations and equilibrium constraints.",
+                "Application of conservation laws (Mass, Momentum, Energy).",
+                "Matrix or algebraic transformations for closed-form solutions.",
+                "Verification of numerical limits and singularity states.",
+                "Common examination trick problems and typical pitfalls."
+              ],
+              "formulaOrCode": "\\Delta = \\frac{P \\cdot L}{A \\cdot E} \\quad \\text{or} \\quad \\nabla^2 \\phi = 0",
+              "examTip": "Always state boundary conditions before integrating. Highlight the final boxed answer with units."
+            }
+          ]
+        },
+        {
+          "moduleNumber": 2,
+          "moduleTitle": "Module 02: Advanced Analysis & Mathematical Framework",
+          "topics": [
+            {
+              "topicId": "topic-03",
+              "topicTitle": "System Modeling & Characteristic Equations",
+              "definition": "Formal representation of second-order response, eigenvalue distributions, and stability analysis.",
+              "teacherExplanation": [
+                "Formulating the characteristic polynomial from state matrices.",
+                "Solving for eigenvalues, modal responses, and resonance frequencies.",
+                "Criteria for asymptotic stability and convergence.",
+                "Graphical representations in frequency and spatial domains."
+              ],
+              "formulaOrCode": "\\det(A - \\lambda I) = 0",
+              "examTip": "Show all intermediate algebraic reductions; examiners award 40% of marks for setting up the determinant matrix."
+            }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "id": 1,
+          "unitNum": "01",
+          "name": "Foundations of Design of Machine Elements II (Gears & Shafts)",
+          "description": "Core mathematical formulation, physical axioms, and foundational equations.",
+          "marksWeightage": "16 Marks",
+          "chaptersCount": 4,
+          "chapters": [
+            {
+              "id": 1,
+              "code": "CH-01",
+              "title": "Introduction to Design of Machine Elements II (Gears & Shafts)",
+              "summary": "Historical background, scope, and engineering significance.",
+              "duration": "15 min read",
+              "weightage": "6-8 Marks",
+              "topics": [
+                "Core Definitions",
+                "Governing Axioms",
+                "Dimension Analysis"
+              ]
+            },
+            {
+              "id": 2,
+              "code": "CH-02",
+              "title": "Mathematical Formulations & Laws",
+              "summary": "Differential modeling, continuous fields, and equilibrium states.",
+              "duration": "20 min read",
+              "weightage": "8-10 Marks",
+              "topics": [
+                "Governing Equations",
+                "Constitutive Relations",
+                "Boundary Conditions"
+              ]
+            },
+            {
+              "id": 3,
+              "code": "CH-03",
+              "title": "Analytical Solutions & Derivations",
+              "summary": "Step-by-step examination derivations and closed-form solutions.",
+              "duration": "25 min read",
+              "weightage": "10-12 Marks",
+              "topics": [
+                "Exact Solutions",
+                "Integration Techniques",
+                "Numerical Limits"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "unitNum": "02",
+          "name": "Applied Modeling & Dynamic Behavior",
+          "description": "Higher order systems, practical laboratory setups, and computational approximations.",
+          "marksWeightage": "16 Marks",
+          "chaptersCount": 3,
+          "chapters": [
+            {
+              "id": 4,
+              "code": "CH-04",
+              "title": "Dynamic Response & State Variations",
+              "summary": "Transient and steady state behavior of engineering systems.",
+              "duration": "18 min read",
+              "weightage": "8 Marks",
+              "topics": [
+                "Transient Analysis",
+                "Steady State Errors",
+                "Frequency Response"
+              ]
+            },
+            {
+              "id": 5,
+              "code": "CH-05",
+              "title": "System Optimization & Standards",
+              "summary": "Design factors, safety coefficients, and standard university case studies.",
+              "duration": "22 min read",
+              "weightage": "8 Marks",
+              "topics": [
+                "Safety Factors",
+                "Design Optimization",
+                "Codes & Standards"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "me302",
+      "code": "ME-302",
+      "name": "Turbo Machinery & Gas Turbines",
+      "subjectCode": "ME-302",
+      "subjectTitle": "Turbo Machinery & Gas Turbines",
+      "description": "Comprehensive university curriculum for Turbo Machinery & Gas Turbines, covering fundamental principles, analytical derivations, and examination problems.",
+      "icon": "toys",
+      "color": "secondary",
+      "credits": 4,
+      "totalModules": 5,
+      "modules": [
+        {
+          "moduleNumber": 1,
+          "moduleTitle": "Module 01: Core Principles of Turbo",
+          "topics": [
+            {
+              "topicId": "topic-01",
+              "topicTitle": "Fundamental Concepts & Governing Laws of Turbo Machinery & Gas Turbines",
+              "definition": "Core academic definition and physical principles governing Turbo Machinery & Gas Turbines in standard university curricula.",
+              "teacherExplanation": [
+                "Introduction to foundational axioms and physical constraints of Turbo Machinery & Gas Turbines.",
+                "Mathematical modeling of state variables and boundary conditions.",
+                "Step-by-step derivation of core governing differential equations.",
+                "Practical engineering assumptions for solving 2D and 3D domain problems.",
+                "Standard university exam derivation layout and notation standards."
+              ],
+              "formulaOrCode": "// Standard Engineering Model Formula:\nF_total = \\int_{0}^{L} \\sigma(x) \\cdot dA + C_{boundary}",
+              "examTip": "Examiners look for clear free-body diagrams, step-by-step mathematical assumptions, and correct dimensional SI units."
+            },
+            {
+              "topicId": "topic-02",
+              "topicTitle": "Analytical Methods & Derivations in Turbo Machinery & Gas Turbines",
+              "definition": "Rigorous analytical techniques applied to derive university examination closed-form equations.",
+              "teacherExplanation": [
+                "Setup of constitutive equations and equilibrium constraints.",
+                "Application of conservation laws (Mass, Momentum, Energy).",
+                "Matrix or algebraic transformations for closed-form solutions.",
+                "Verification of numerical limits and singularity states.",
+                "Common examination trick problems and typical pitfalls."
+              ],
+              "formulaOrCode": "\\Delta = \\frac{P \\cdot L}{A \\cdot E} \\quad \\text{or} \\quad \\nabla^2 \\phi = 0",
+              "examTip": "Always state boundary conditions before integrating. Highlight the final boxed answer with units."
+            }
+          ]
+        },
+        {
+          "moduleNumber": 2,
+          "moduleTitle": "Module 02: Advanced Analysis & Mathematical Framework",
+          "topics": [
+            {
+              "topicId": "topic-03",
+              "topicTitle": "System Modeling & Characteristic Equations",
+              "definition": "Formal representation of second-order response, eigenvalue distributions, and stability analysis.",
+              "teacherExplanation": [
+                "Formulating the characteristic polynomial from state matrices.",
+                "Solving for eigenvalues, modal responses, and resonance frequencies.",
+                "Criteria for asymptotic stability and convergence.",
+                "Graphical representations in frequency and spatial domains."
+              ],
+              "formulaOrCode": "\\det(A - \\lambda I) = 0",
+              "examTip": "Show all intermediate algebraic reductions; examiners award 40% of marks for setting up the determinant matrix."
+            }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "id": 1,
+          "unitNum": "01",
+          "name": "Foundations of Turbo Machinery & Gas Turbines",
+          "description": "Core mathematical formulation, physical axioms, and foundational equations.",
+          "marksWeightage": "16 Marks",
+          "chaptersCount": 4,
+          "chapters": [
+            {
+              "id": 1,
+              "code": "CH-01",
+              "title": "Introduction to Turbo Machinery & Gas Turbines",
+              "summary": "Historical background, scope, and engineering significance.",
+              "duration": "15 min read",
+              "weightage": "6-8 Marks",
+              "topics": [
+                "Core Definitions",
+                "Governing Axioms",
+                "Dimension Analysis"
+              ]
+            },
+            {
+              "id": 2,
+              "code": "CH-02",
+              "title": "Mathematical Formulations & Laws",
+              "summary": "Differential modeling, continuous fields, and equilibrium states.",
+              "duration": "20 min read",
+              "weightage": "8-10 Marks",
+              "topics": [
+                "Governing Equations",
+                "Constitutive Relations",
+                "Boundary Conditions"
+              ]
+            },
+            {
+              "id": 3,
+              "code": "CH-03",
+              "title": "Analytical Solutions & Derivations",
+              "summary": "Step-by-step examination derivations and closed-form solutions.",
+              "duration": "25 min read",
+              "weightage": "10-12 Marks",
+              "topics": [
+                "Exact Solutions",
+                "Integration Techniques",
+                "Numerical Limits"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "unitNum": "02",
+          "name": "Applied Modeling & Dynamic Behavior",
+          "description": "Higher order systems, practical laboratory setups, and computational approximations.",
+          "marksWeightage": "16 Marks",
+          "chaptersCount": 3,
+          "chapters": [
+            {
+              "id": 4,
+              "code": "CH-04",
+              "title": "Dynamic Response & State Variations",
+              "summary": "Transient and steady state behavior of engineering systems.",
+              "duration": "18 min read",
+              "weightage": "8 Marks",
+              "topics": [
+                "Transient Analysis",
+                "Steady State Errors",
+                "Frequency Response"
+              ]
+            },
+            {
+              "id": 5,
+              "code": "CH-05",
+              "title": "System Optimization & Standards",
+              "summary": "Design factors, safety coefficients, and standard university case studies.",
+              "duration": "22 min read",
+              "weightage": "8 Marks",
+              "topics": [
+                "Safety Factors",
+                "Design Optimization",
+                "Codes & Standards"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "me303",
+      "code": "ME-303",
+      "name": "Industrial Engineering & Operations Research",
+      "subjectCode": "ME-303",
+      "subjectTitle": "Industrial Engineering & Operations Research",
+      "description": "Comprehensive university curriculum for Industrial Engineering & Operations Research, covering fundamental principles, analytical derivations, and examination problems.",
+      "icon": "trending_up",
+      "color": "primary",
+      "credits": 4,
+      "totalModules": 5,
+      "modules": [
+        {
+          "moduleNumber": 1,
+          "moduleTitle": "Module 01: Core Principles of Industrial",
+          "topics": [
+            {
+              "topicId": "topic-01",
+              "topicTitle": "Fundamental Concepts & Governing Laws of Industrial Engineering & Operations Research",
+              "definition": "Core academic definition and physical principles governing Industrial Engineering & Operations Research in standard university curricula.",
+              "teacherExplanation": [
+                "Introduction to foundational axioms and physical constraints of Industrial Engineering & Operations Research.",
+                "Mathematical modeling of state variables and boundary conditions.",
+                "Step-by-step derivation of core governing differential equations.",
+                "Practical engineering assumptions for solving 2D and 3D domain problems.",
+                "Standard university exam derivation layout and notation standards."
+              ],
+              "formulaOrCode": "// Standard Engineering Model Formula:\nF_total = \\int_{0}^{L} \\sigma(x) \\cdot dA + C_{boundary}",
+              "examTip": "Examiners look for clear free-body diagrams, step-by-step mathematical assumptions, and correct dimensional SI units."
+            },
+            {
+              "topicId": "topic-02",
+              "topicTitle": "Analytical Methods & Derivations in Industrial Engineering & Operations Research",
+              "definition": "Rigorous analytical techniques applied to derive university examination closed-form equations.",
+              "teacherExplanation": [
+                "Setup of constitutive equations and equilibrium constraints.",
+                "Application of conservation laws (Mass, Momentum, Energy).",
+                "Matrix or algebraic transformations for closed-form solutions.",
+                "Verification of numerical limits and singularity states.",
+                "Common examination trick problems and typical pitfalls."
+              ],
+              "formulaOrCode": "\\Delta = \\frac{P \\cdot L}{A \\cdot E} \\quad \\text{or} \\quad \\nabla^2 \\phi = 0",
+              "examTip": "Always state boundary conditions before integrating. Highlight the final boxed answer with units."
+            }
+          ]
+        },
+        {
+          "moduleNumber": 2,
+          "moduleTitle": "Module 02: Advanced Analysis & Mathematical Framework",
+          "topics": [
+            {
+              "topicId": "topic-03",
+              "topicTitle": "System Modeling & Characteristic Equations",
+              "definition": "Formal representation of second-order response, eigenvalue distributions, and stability analysis.",
+              "teacherExplanation": [
+                "Formulating the characteristic polynomial from state matrices.",
+                "Solving for eigenvalues, modal responses, and resonance frequencies.",
+                "Criteria for asymptotic stability and convergence.",
+                "Graphical representations in frequency and spatial domains."
+              ],
+              "formulaOrCode": "\\det(A - \\lambda I) = 0",
+              "examTip": "Show all intermediate algebraic reductions; examiners award 40% of marks for setting up the determinant matrix."
+            }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "id": 1,
+          "unitNum": "01",
+          "name": "Foundations of Industrial Engineering & Operations Research",
+          "description": "Core mathematical formulation, physical axioms, and foundational equations.",
+          "marksWeightage": "16 Marks",
+          "chaptersCount": 4,
+          "chapters": [
+            {
+              "id": 1,
+              "code": "CH-01",
+              "title": "Introduction to Industrial Engineering & Operations Research",
+              "summary": "Historical background, scope, and engineering significance.",
+              "duration": "15 min read",
+              "weightage": "6-8 Marks",
+              "topics": [
+                "Core Definitions",
+                "Governing Axioms",
+                "Dimension Analysis"
+              ]
+            },
+            {
+              "id": 2,
+              "code": "CH-02",
+              "title": "Mathematical Formulations & Laws",
+              "summary": "Differential modeling, continuous fields, and equilibrium states.",
+              "duration": "20 min read",
+              "weightage": "8-10 Marks",
+              "topics": [
+                "Governing Equations",
+                "Constitutive Relations",
+                "Boundary Conditions"
+              ]
+            },
+            {
+              "id": 3,
+              "code": "CH-03",
+              "title": "Analytical Solutions & Derivations",
+              "summary": "Step-by-step examination derivations and closed-form solutions.",
+              "duration": "25 min read",
+              "weightage": "10-12 Marks",
+              "topics": [
+                "Exact Solutions",
+                "Integration Techniques",
+                "Numerical Limits"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "unitNum": "02",
+          "name": "Applied Modeling & Dynamic Behavior",
+          "description": "Higher order systems, practical laboratory setups, and computational approximations.",
+          "marksWeightage": "16 Marks",
+          "chaptersCount": 3,
+          "chapters": [
+            {
+              "id": 4,
+              "code": "CH-04",
+              "title": "Dynamic Response & State Variations",
+              "summary": "Transient and steady state behavior of engineering systems.",
+              "duration": "18 min read",
+              "weightage": "8 Marks",
+              "topics": [
+                "Transient Analysis",
+                "Steady State Errors",
+                "Frequency Response"
+              ]
+            },
+            {
+              "id": 5,
+              "code": "CH-05",
+              "title": "System Optimization & Standards",
+              "summary": "Design factors, safety coefficients, and standard university case studies.",
+              "duration": "22 min read",
+              "weightage": "8 Marks",
+              "topics": [
+                "Safety Factors",
+                "Design Optimization",
+                "Codes & Standards"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "me304",
+      "code": "ME-304",
+      "name": "Refrigeration & Air Conditioning (RAC)",
+      "subjectCode": "ME-304",
+      "subjectTitle": "Refrigeration & Air Conditioning (RAC)",
+      "description": "Comprehensive university curriculum for Refrigeration & Air Conditioning (RAC), covering fundamental principles, analytical derivations, and examination problems.",
+      "icon": "ac_unit",
+      "color": "secondary",
+      "credits": 4,
+      "totalModules": 5,
+      "modules": [
+        {
+          "moduleNumber": 1,
+          "moduleTitle": "Module 01: Core Principles of Refrigeration",
+          "topics": [
+            {
+              "topicId": "topic-01",
+              "topicTitle": "Fundamental Concepts & Governing Laws of Refrigeration & Air Conditioning (RAC)",
+              "definition": "Core academic definition and physical principles governing Refrigeration & Air Conditioning (RAC) in standard university curricula.",
+              "teacherExplanation": [
+                "Introduction to foundational axioms and physical constraints of Refrigeration & Air Conditioning (RAC).",
+                "Mathematical modeling of state variables and boundary conditions.",
+                "Step-by-step derivation of core governing differential equations.",
+                "Practical engineering assumptions for solving 2D and 3D domain problems.",
+                "Standard university exam derivation layout and notation standards."
+              ],
+              "formulaOrCode": "// Standard Engineering Model Formula:\nF_total = \\int_{0}^{L} \\sigma(x) \\cdot dA + C_{boundary}",
+              "examTip": "Examiners look for clear free-body diagrams, step-by-step mathematical assumptions, and correct dimensional SI units."
+            },
+            {
+              "topicId": "topic-02",
+              "topicTitle": "Analytical Methods & Derivations in Refrigeration & Air Conditioning (RAC)",
+              "definition": "Rigorous analytical techniques applied to derive university examination closed-form equations.",
+              "teacherExplanation": [
+                "Setup of constitutive equations and equilibrium constraints.",
+                "Application of conservation laws (Mass, Momentum, Energy).",
+                "Matrix or algebraic transformations for closed-form solutions.",
+                "Verification of numerical limits and singularity states.",
+                "Common examination trick problems and typical pitfalls."
+              ],
+              "formulaOrCode": "\\Delta = \\frac{P \\cdot L}{A \\cdot E} \\quad \\text{or} \\quad \\nabla^2 \\phi = 0",
+              "examTip": "Always state boundary conditions before integrating. Highlight the final boxed answer with units."
+            }
+          ]
+        },
+        {
+          "moduleNumber": 2,
+          "moduleTitle": "Module 02: Advanced Analysis & Mathematical Framework",
+          "topics": [
+            {
+              "topicId": "topic-03",
+              "topicTitle": "System Modeling & Characteristic Equations",
+              "definition": "Formal representation of second-order response, eigenvalue distributions, and stability analysis.",
+              "teacherExplanation": [
+                "Formulating the characteristic polynomial from state matrices.",
+                "Solving for eigenvalues, modal responses, and resonance frequencies.",
+                "Criteria for asymptotic stability and convergence.",
+                "Graphical representations in frequency and spatial domains."
+              ],
+              "formulaOrCode": "\\det(A - \\lambda I) = 0",
+              "examTip": "Show all intermediate algebraic reductions; examiners award 40% of marks for setting up the determinant matrix."
+            }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "id": 1,
+          "unitNum": "01",
+          "name": "Foundations of Refrigeration & Air Conditioning (RAC)",
+          "description": "Core mathematical formulation, physical axioms, and foundational equations.",
+          "marksWeightage": "16 Marks",
+          "chaptersCount": 4,
+          "chapters": [
+            {
+              "id": 1,
+              "code": "CH-01",
+              "title": "Introduction to Refrigeration & Air Conditioning (RAC)",
+              "summary": "Historical background, scope, and engineering significance.",
+              "duration": "15 min read",
+              "weightage": "6-8 Marks",
+              "topics": [
+                "Core Definitions",
+                "Governing Axioms",
+                "Dimension Analysis"
+              ]
+            },
+            {
+              "id": 2,
+              "code": "CH-02",
+              "title": "Mathematical Formulations & Laws",
+              "summary": "Differential modeling, continuous fields, and equilibrium states.",
+              "duration": "20 min read",
+              "weightage": "8-10 Marks",
+              "topics": [
+                "Governing Equations",
+                "Constitutive Relations",
+                "Boundary Conditions"
+              ]
+            },
+            {
+              "id": 3,
+              "code": "CH-03",
+              "title": "Analytical Solutions & Derivations",
+              "summary": "Step-by-step examination derivations and closed-form solutions.",
+              "duration": "25 min read",
+              "weightage": "10-12 Marks",
+              "topics": [
+                "Exact Solutions",
+                "Integration Techniques",
+                "Numerical Limits"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "unitNum": "02",
+          "name": "Applied Modeling & Dynamic Behavior",
+          "description": "Higher order systems, practical laboratory setups, and computational approximations.",
+          "marksWeightage": "16 Marks",
+          "chaptersCount": 3,
+          "chapters": [
+            {
+              "id": 4,
+              "code": "CH-04",
+              "title": "Dynamic Response & State Variations",
+              "summary": "Transient and steady state behavior of engineering systems.",
+              "duration": "18 min read",
+              "weightage": "8 Marks",
+              "topics": [
+                "Transient Analysis",
+                "Steady State Errors",
+                "Frequency Response"
+              ]
+            },
+            {
+              "id": 5,
+              "code": "CH-05",
+              "title": "System Optimization & Standards",
+              "summary": "Design factors, safety coefficients, and standard university case studies.",
+              "duration": "22 min read",
+              "weightage": "8 Marks",
+              "topics": [
+                "Safety Factors",
+                "Design Optimization",
+                "Codes & Standards"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

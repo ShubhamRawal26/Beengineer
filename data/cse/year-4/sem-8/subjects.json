@@ -1,36 +1,623 @@
-[
-  {
-    "id": "cs408",
-    "code": "CS-408",
-    "name": "Cybersecurity & Cryptography",
-    "branch": "CSE",
-    "year": 4,
-    "semester": 8,
-    "credits": 4,
-    "totalModules": 12,
-    "color": "primary",
-    "description": "Symmetric/Asymmetric encryption (AES, RSA), Diffie-Hellman Key Exchange, SHA hashing, and Zero-Trust architectures.",
-    "icon": "security",
-    "units": [
-      {
-        "id": 1,
-        "unitNum": "01",
-        "name": "Public Key Cryptography & Key Exchange",
-        "description": "RSA algorithm mathematical proof, Euler's totient function, and Diffie-Hellman key exchange.",
-        "chaptersCount": 5,
-        "marksWeightage": "18 Marks",
-        "chapters": [
-          {
-            "id": 1,
-            "code": "CH-01",
-            "title": "RSA Algorithm & Diffie-Hellman Mathematical Proofs",
-            "duration": "20 min read",
-            "weightage": "10 Marks",
-            "summary": "Prime generation, modular multiplicative inverse, encryption/decryption keys, and discrete logarithm problem.",
-            "topics": ["Eulers Totient Function", "RSA Key Generation & Mathematical Proof", "Diffie-Hellman Key Exchange Mechanics", "Digital Signatures & SHA-256 Hashing"]
-          }
-        ]
-      }
-    ]
-  }
-]
+{
+  "branch": "CSE",
+  "year": "year-4",
+  "semester": "sem-8",
+  "subjects": [
+    {
+      "id": "cs405",
+      "code": "CS-405",
+      "name": "High Performance & Quantum Computing",
+      "subjectCode": "CS-405",
+      "subjectTitle": "High Performance & Quantum Computing",
+      "description": "Comprehensive university curriculum for High Performance & Quantum Computing, covering fundamental principles, analytical derivations, and examination problems.",
+      "icon": "speed",
+      "color": "primary",
+      "credits": 4,
+      "totalModules": 5,
+      "modules": [
+        {
+          "moduleNumber": 1,
+          "moduleTitle": "Module 01: Core Principles of High",
+          "topics": [
+            {
+              "topicId": "topic-01",
+              "topicTitle": "Fundamental Concepts & Governing Laws of High Performance & Quantum Computing",
+              "definition": "Core academic definition and physical principles governing High Performance & Quantum Computing in standard university curricula.",
+              "teacherExplanation": [
+                "Introduction to foundational axioms and physical constraints of High Performance & Quantum Computing.",
+                "Mathematical modeling of state variables and boundary conditions.",
+                "Step-by-step derivation of core governing differential equations.",
+                "Practical engineering assumptions for solving 2D and 3D domain problems.",
+                "Standard university exam derivation layout and notation standards."
+              ],
+              "formulaOrCode": "// Standard Engineering Model Formula:\nF_total = \\int_{0}^{L} \\sigma(x) \\cdot dA + C_{boundary}",
+              "examTip": "Examiners look for clear free-body diagrams, step-by-step mathematical assumptions, and correct dimensional SI units."
+            },
+            {
+              "topicId": "topic-02",
+              "topicTitle": "Analytical Methods & Derivations in High Performance & Quantum Computing",
+              "definition": "Rigorous analytical techniques applied to derive university examination closed-form equations.",
+              "teacherExplanation": [
+                "Setup of constitutive equations and equilibrium constraints.",
+                "Application of conservation laws (Mass, Momentum, Energy).",
+                "Matrix or algebraic transformations for closed-form solutions.",
+                "Verification of numerical limits and singularity states.",
+                "Common examination trick problems and typical pitfalls."
+              ],
+              "formulaOrCode": "\\Delta = \\frac{P \\cdot L}{A \\cdot E} \\quad \\text{or} \\quad \\nabla^2 \\phi = 0",
+              "examTip": "Always state boundary conditions before integrating. Highlight the final boxed answer with units."
+            }
+          ]
+        },
+        {
+          "moduleNumber": 2,
+          "moduleTitle": "Module 02: Advanced Analysis & Mathematical Framework",
+          "topics": [
+            {
+              "topicId": "topic-03",
+              "topicTitle": "System Modeling & Characteristic Equations",
+              "definition": "Formal representation of second-order response, eigenvalue distributions, and stability analysis.",
+              "teacherExplanation": [
+                "Formulating the characteristic polynomial from state matrices.",
+                "Solving for eigenvalues, modal responses, and resonance frequencies.",
+                "Criteria for asymptotic stability and convergence.",
+                "Graphical representations in frequency and spatial domains."
+              ],
+              "formulaOrCode": "\\det(A - \\lambda I) = 0",
+              "examTip": "Show all intermediate algebraic reductions; examiners award 40% of marks for setting up the determinant matrix."
+            }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "id": 1,
+          "unitNum": "01",
+          "name": "Foundations of High Performance & Quantum Computing",
+          "description": "Core mathematical formulation, physical axioms, and foundational equations.",
+          "marksWeightage": "16 Marks",
+          "chaptersCount": 4,
+          "chapters": [
+            {
+              "id": 1,
+              "code": "CH-01",
+              "title": "Introduction to High Performance & Quantum Computing",
+              "summary": "Historical background, scope, and engineering significance.",
+              "duration": "15 min read",
+              "weightage": "6-8 Marks",
+              "topics": [
+                "Core Definitions",
+                "Governing Axioms",
+                "Dimension Analysis"
+              ]
+            },
+            {
+              "id": 2,
+              "code": "CH-02",
+              "title": "Mathematical Formulations & Laws",
+              "summary": "Differential modeling, continuous fields, and equilibrium states.",
+              "duration": "20 min read",
+              "weightage": "8-10 Marks",
+              "topics": [
+                "Governing Equations",
+                "Constitutive Relations",
+                "Boundary Conditions"
+              ]
+            },
+            {
+              "id": 3,
+              "code": "CH-03",
+              "title": "Analytical Solutions & Derivations",
+              "summary": "Step-by-step examination derivations and closed-form solutions.",
+              "duration": "25 min read",
+              "weightage": "10-12 Marks",
+              "topics": [
+                "Exact Solutions",
+                "Integration Techniques",
+                "Numerical Limits"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "unitNum": "02",
+          "name": "Applied Modeling & Dynamic Behavior",
+          "description": "Higher order systems, practical laboratory setups, and computational approximations.",
+          "marksWeightage": "16 Marks",
+          "chaptersCount": 3,
+          "chapters": [
+            {
+              "id": 4,
+              "code": "CH-04",
+              "title": "Dynamic Response & State Variations",
+              "summary": "Transient and steady state behavior of engineering systems.",
+              "duration": "18 min read",
+              "weightage": "8 Marks",
+              "topics": [
+                "Transient Analysis",
+                "Steady State Errors",
+                "Frequency Response"
+              ]
+            },
+            {
+              "id": 5,
+              "code": "CH-05",
+              "title": "System Optimization & Standards",
+              "summary": "Design factors, safety coefficients, and standard university case studies.",
+              "duration": "22 min read",
+              "weightage": "8 Marks",
+              "topics": [
+                "Safety Factors",
+                "Design Optimization",
+                "Codes & Standards"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cs406",
+      "code": "CS-406",
+      "name": "Computer Vision & Image Processing",
+      "subjectCode": "CS-406",
+      "subjectTitle": "Computer Vision & Image Processing",
+      "description": "Comprehensive university curriculum for Computer Vision & Image Processing, covering fundamental principles, analytical derivations, and examination problems.",
+      "icon": "visibility",
+      "color": "secondary",
+      "credits": 4,
+      "totalModules": 5,
+      "modules": [
+        {
+          "moduleNumber": 1,
+          "moduleTitle": "Module 01: Core Principles of Computer",
+          "topics": [
+            {
+              "topicId": "topic-01",
+              "topicTitle": "Fundamental Concepts & Governing Laws of Computer Vision & Image Processing",
+              "definition": "Core academic definition and physical principles governing Computer Vision & Image Processing in standard university curricula.",
+              "teacherExplanation": [
+                "Introduction to foundational axioms and physical constraints of Computer Vision & Image Processing.",
+                "Mathematical modeling of state variables and boundary conditions.",
+                "Step-by-step derivation of core governing differential equations.",
+                "Practical engineering assumptions for solving 2D and 3D domain problems.",
+                "Standard university exam derivation layout and notation standards."
+              ],
+              "formulaOrCode": "// Standard Engineering Model Formula:\nF_total = \\int_{0}^{L} \\sigma(x) \\cdot dA + C_{boundary}",
+              "examTip": "Examiners look for clear free-body diagrams, step-by-step mathematical assumptions, and correct dimensional SI units."
+            },
+            {
+              "topicId": "topic-02",
+              "topicTitle": "Analytical Methods & Derivations in Computer Vision & Image Processing",
+              "definition": "Rigorous analytical techniques applied to derive university examination closed-form equations.",
+              "teacherExplanation": [
+                "Setup of constitutive equations and equilibrium constraints.",
+                "Application of conservation laws (Mass, Momentum, Energy).",
+                "Matrix or algebraic transformations for closed-form solutions.",
+                "Verification of numerical limits and singularity states.",
+                "Common examination trick problems and typical pitfalls."
+              ],
+              "formulaOrCode": "\\Delta = \\frac{P \\cdot L}{A \\cdot E} \\quad \\text{or} \\quad \\nabla^2 \\phi = 0",
+              "examTip": "Always state boundary conditions before integrating. Highlight the final boxed answer with units."
+            }
+          ]
+        },
+        {
+          "moduleNumber": 2,
+          "moduleTitle": "Module 02: Advanced Analysis & Mathematical Framework",
+          "topics": [
+            {
+              "topicId": "topic-03",
+              "topicTitle": "System Modeling & Characteristic Equations",
+              "definition": "Formal representation of second-order response, eigenvalue distributions, and stability analysis.",
+              "teacherExplanation": [
+                "Formulating the characteristic polynomial from state matrices.",
+                "Solving for eigenvalues, modal responses, and resonance frequencies.",
+                "Criteria for asymptotic stability and convergence.",
+                "Graphical representations in frequency and spatial domains."
+              ],
+              "formulaOrCode": "\\det(A - \\lambda I) = 0",
+              "examTip": "Show all intermediate algebraic reductions; examiners award 40% of marks for setting up the determinant matrix."
+            }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "id": 1,
+          "unitNum": "01",
+          "name": "Foundations of Computer Vision & Image Processing",
+          "description": "Core mathematical formulation, physical axioms, and foundational equations.",
+          "marksWeightage": "16 Marks",
+          "chaptersCount": 4,
+          "chapters": [
+            {
+              "id": 1,
+              "code": "CH-01",
+              "title": "Introduction to Computer Vision & Image Processing",
+              "summary": "Historical background, scope, and engineering significance.",
+              "duration": "15 min read",
+              "weightage": "6-8 Marks",
+              "topics": [
+                "Core Definitions",
+                "Governing Axioms",
+                "Dimension Analysis"
+              ]
+            },
+            {
+              "id": 2,
+              "code": "CH-02",
+              "title": "Mathematical Formulations & Laws",
+              "summary": "Differential modeling, continuous fields, and equilibrium states.",
+              "duration": "20 min read",
+              "weightage": "8-10 Marks",
+              "topics": [
+                "Governing Equations",
+                "Constitutive Relations",
+                "Boundary Conditions"
+              ]
+            },
+            {
+              "id": 3,
+              "code": "CH-03",
+              "title": "Analytical Solutions & Derivations",
+              "summary": "Step-by-step examination derivations and closed-form solutions.",
+              "duration": "25 min read",
+              "weightage": "10-12 Marks",
+              "topics": [
+                "Exact Solutions",
+                "Integration Techniques",
+                "Numerical Limits"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "unitNum": "02",
+          "name": "Applied Modeling & Dynamic Behavior",
+          "description": "Higher order systems, practical laboratory setups, and computational approximations.",
+          "marksWeightage": "16 Marks",
+          "chaptersCount": 3,
+          "chapters": [
+            {
+              "id": 4,
+              "code": "CH-04",
+              "title": "Dynamic Response & State Variations",
+              "summary": "Transient and steady state behavior of engineering systems.",
+              "duration": "18 min read",
+              "weightage": "8 Marks",
+              "topics": [
+                "Transient Analysis",
+                "Steady State Errors",
+                "Frequency Response"
+              ]
+            },
+            {
+              "id": 5,
+              "code": "CH-05",
+              "title": "System Optimization & Standards",
+              "summary": "Design factors, safety coefficients, and standard university case studies.",
+              "duration": "22 min read",
+              "weightage": "8 Marks",
+              "topics": [
+                "Safety Factors",
+                "Design Optimization",
+                "Codes & Standards"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cs407",
+      "code": "CS-407",
+      "name": "Capstone Engineering Major Project",
+      "subjectCode": "CS-407",
+      "subjectTitle": "Capstone Engineering Major Project",
+      "description": "Comprehensive university curriculum for Capstone Engineering Major Project, covering fundamental principles, analytical derivations, and examination problems.",
+      "icon": "rocket_launch",
+      "color": "primary",
+      "credits": 4,
+      "totalModules": 5,
+      "modules": [
+        {
+          "moduleNumber": 1,
+          "moduleTitle": "Module 01: Core Principles of Capstone",
+          "topics": [
+            {
+              "topicId": "topic-01",
+              "topicTitle": "Fundamental Concepts & Governing Laws of Capstone Engineering Major Project",
+              "definition": "Core academic definition and physical principles governing Capstone Engineering Major Project in standard university curricula.",
+              "teacherExplanation": [
+                "Introduction to foundational axioms and physical constraints of Capstone Engineering Major Project.",
+                "Mathematical modeling of state variables and boundary conditions.",
+                "Step-by-step derivation of core governing differential equations.",
+                "Practical engineering assumptions for solving 2D and 3D domain problems.",
+                "Standard university exam derivation layout and notation standards."
+              ],
+              "formulaOrCode": "// Standard Engineering Model Formula:\nF_total = \\int_{0}^{L} \\sigma(x) \\cdot dA + C_{boundary}",
+              "examTip": "Examiners look for clear free-body diagrams, step-by-step mathematical assumptions, and correct dimensional SI units."
+            },
+            {
+              "topicId": "topic-02",
+              "topicTitle": "Analytical Methods & Derivations in Capstone Engineering Major Project",
+              "definition": "Rigorous analytical techniques applied to derive university examination closed-form equations.",
+              "teacherExplanation": [
+                "Setup of constitutive equations and equilibrium constraints.",
+                "Application of conservation laws (Mass, Momentum, Energy).",
+                "Matrix or algebraic transformations for closed-form solutions.",
+                "Verification of numerical limits and singularity states.",
+                "Common examination trick problems and typical pitfalls."
+              ],
+              "formulaOrCode": "\\Delta = \\frac{P \\cdot L}{A \\cdot E} \\quad \\text{or} \\quad \\nabla^2 \\phi = 0",
+              "examTip": "Always state boundary conditions before integrating. Highlight the final boxed answer with units."
+            }
+          ]
+        },
+        {
+          "moduleNumber": 2,
+          "moduleTitle": "Module 02: Advanced Analysis & Mathematical Framework",
+          "topics": [
+            {
+              "topicId": "topic-03",
+              "topicTitle": "System Modeling & Characteristic Equations",
+              "definition": "Formal representation of second-order response, eigenvalue distributions, and stability analysis.",
+              "teacherExplanation": [
+                "Formulating the characteristic polynomial from state matrices.",
+                "Solving for eigenvalues, modal responses, and resonance frequencies.",
+                "Criteria for asymptotic stability and convergence.",
+                "Graphical representations in frequency and spatial domains."
+              ],
+              "formulaOrCode": "\\det(A - \\lambda I) = 0",
+              "examTip": "Show all intermediate algebraic reductions; examiners award 40% of marks for setting up the determinant matrix."
+            }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "id": 1,
+          "unitNum": "01",
+          "name": "Foundations of Capstone Engineering Major Project",
+          "description": "Core mathematical formulation, physical axioms, and foundational equations.",
+          "marksWeightage": "16 Marks",
+          "chaptersCount": 4,
+          "chapters": [
+            {
+              "id": 1,
+              "code": "CH-01",
+              "title": "Introduction to Capstone Engineering Major Project",
+              "summary": "Historical background, scope, and engineering significance.",
+              "duration": "15 min read",
+              "weightage": "6-8 Marks",
+              "topics": [
+                "Core Definitions",
+                "Governing Axioms",
+                "Dimension Analysis"
+              ]
+            },
+            {
+              "id": 2,
+              "code": "CH-02",
+              "title": "Mathematical Formulations & Laws",
+              "summary": "Differential modeling, continuous fields, and equilibrium states.",
+              "duration": "20 min read",
+              "weightage": "8-10 Marks",
+              "topics": [
+                "Governing Equations",
+                "Constitutive Relations",
+                "Boundary Conditions"
+              ]
+            },
+            {
+              "id": 3,
+              "code": "CH-03",
+              "title": "Analytical Solutions & Derivations",
+              "summary": "Step-by-step examination derivations and closed-form solutions.",
+              "duration": "25 min read",
+              "weightage": "10-12 Marks",
+              "topics": [
+                "Exact Solutions",
+                "Integration Techniques",
+                "Numerical Limits"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "unitNum": "02",
+          "name": "Applied Modeling & Dynamic Behavior",
+          "description": "Higher order systems, practical laboratory setups, and computational approximations.",
+          "marksWeightage": "16 Marks",
+          "chaptersCount": 3,
+          "chapters": [
+            {
+              "id": 4,
+              "code": "CH-04",
+              "title": "Dynamic Response & State Variations",
+              "summary": "Transient and steady state behavior of engineering systems.",
+              "duration": "18 min read",
+              "weightage": "8 Marks",
+              "topics": [
+                "Transient Analysis",
+                "Steady State Errors",
+                "Frequency Response"
+              ]
+            },
+            {
+              "id": 5,
+              "code": "CH-05",
+              "title": "System Optimization & Standards",
+              "summary": "Design factors, safety coefficients, and standard university case studies.",
+              "duration": "22 min read",
+              "weightage": "8 Marks",
+              "topics": [
+                "Safety Factors",
+                "Design Optimization",
+                "Codes & Standards"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cs408",
+      "code": "CS-408",
+      "name": "Engineering Ethics & IPR Laws",
+      "subjectCode": "CS-408",
+      "subjectTitle": "Engineering Ethics & IPR Laws",
+      "description": "Comprehensive university curriculum for Engineering Ethics & IPR Laws, covering fundamental principles, analytical derivations, and examination problems.",
+      "icon": "gavel",
+      "color": "secondary",
+      "credits": 4,
+      "totalModules": 5,
+      "modules": [
+        {
+          "moduleNumber": 1,
+          "moduleTitle": "Module 01: Core Principles of Engineering",
+          "topics": [
+            {
+              "topicId": "topic-01",
+              "topicTitle": "Fundamental Concepts & Governing Laws of Engineering Ethics & IPR Laws",
+              "definition": "Core academic definition and physical principles governing Engineering Ethics & IPR Laws in standard university curricula.",
+              "teacherExplanation": [
+                "Introduction to foundational axioms and physical constraints of Engineering Ethics & IPR Laws.",
+                "Mathematical modeling of state variables and boundary conditions.",
+                "Step-by-step derivation of core governing differential equations.",
+                "Practical engineering assumptions for solving 2D and 3D domain problems.",
+                "Standard university exam derivation layout and notation standards."
+              ],
+              "formulaOrCode": "// Standard Engineering Model Formula:\nF_total = \\int_{0}^{L} \\sigma(x) \\cdot dA + C_{boundary}",
+              "examTip": "Examiners look for clear free-body diagrams, step-by-step mathematical assumptions, and correct dimensional SI units."
+            },
+            {
+              "topicId": "topic-02",
+              "topicTitle": "Analytical Methods & Derivations in Engineering Ethics & IPR Laws",
+              "definition": "Rigorous analytical techniques applied to derive university examination closed-form equations.",
+              "teacherExplanation": [
+                "Setup of constitutive equations and equilibrium constraints.",
+                "Application of conservation laws (Mass, Momentum, Energy).",
+                "Matrix or algebraic transformations for closed-form solutions.",
+                "Verification of numerical limits and singularity states.",
+                "Common examination trick problems and typical pitfalls."
+              ],
+              "formulaOrCode": "\\Delta = \\frac{P \\cdot L}{A \\cdot E} \\quad \\text{or} \\quad \\nabla^2 \\phi = 0",
+              "examTip": "Always state boundary conditions before integrating. Highlight the final boxed answer with units."
+            }
+          ]
+        },
+        {
+          "moduleNumber": 2,
+          "moduleTitle": "Module 02: Advanced Analysis & Mathematical Framework",
+          "topics": [
+            {
+              "topicId": "topic-03",
+              "topicTitle": "System Modeling & Characteristic Equations",
+              "definition": "Formal representation of second-order response, eigenvalue distributions, and stability analysis.",
+              "teacherExplanation": [
+                "Formulating the characteristic polynomial from state matrices.",
+                "Solving for eigenvalues, modal responses, and resonance frequencies.",
+                "Criteria for asymptotic stability and convergence.",
+                "Graphical representations in frequency and spatial domains."
+              ],
+              "formulaOrCode": "\\det(A - \\lambda I) = 0",
+              "examTip": "Show all intermediate algebraic reductions; examiners award 40% of marks for setting up the determinant matrix."
+            }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "id": 1,
+          "unitNum": "01",
+          "name": "Foundations of Engineering Ethics & IPR Laws",
+          "description": "Core mathematical formulation, physical axioms, and foundational equations.",
+          "marksWeightage": "16 Marks",
+          "chaptersCount": 4,
+          "chapters": [
+            {
+              "id": 1,
+              "code": "CH-01",
+              "title": "Introduction to Engineering Ethics & IPR Laws",
+              "summary": "Historical background, scope, and engineering significance.",
+              "duration": "15 min read",
+              "weightage": "6-8 Marks",
+              "topics": [
+                "Core Definitions",
+                "Governing Axioms",
+                "Dimension Analysis"
+              ]
+            },
+            {
+              "id": 2,
+              "code": "CH-02",
+              "title": "Mathematical Formulations & Laws",
+              "summary": "Differential modeling, continuous fields, and equilibrium states.",
+              "duration": "20 min read",
+              "weightage": "8-10 Marks",
+              "topics": [
+                "Governing Equations",
+                "Constitutive Relations",
+                "Boundary Conditions"
+              ]
+            },
+            {
+              "id": 3,
+              "code": "CH-03",
+              "title": "Analytical Solutions & Derivations",
+              "summary": "Step-by-step examination derivations and closed-form solutions.",
+              "duration": "25 min read",
+              "weightage": "10-12 Marks",
+              "topics": [
+                "Exact Solutions",
+                "Integration Techniques",
+                "Numerical Limits"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "unitNum": "02",
+          "name": "Applied Modeling & Dynamic Behavior",
+          "description": "Higher order systems, practical laboratory setups, and computational approximations.",
+          "marksWeightage": "16 Marks",
+          "chaptersCount": 3,
+          "chapters": [
+            {
+              "id": 4,
+              "code": "CH-04",
+              "title": "Dynamic Response & State Variations",
+              "summary": "Transient and steady state behavior of engineering systems.",
+              "duration": "18 min read",
+              "weightage": "8 Marks",
+              "topics": [
+                "Transient Analysis",
+                "Steady State Errors",
+                "Frequency Response"
+              ]
+            },
+            {
+              "id": 5,
+              "code": "CH-05",
+              "title": "System Optimization & Standards",
+              "summary": "Design factors, safety coefficients, and standard university case studies.",
+              "duration": "22 min read",
+              "weightage": "8 Marks",
+              "topics": [
+                "Safety Factors",
+                "Design Optimization",
+                "Codes & Standards"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

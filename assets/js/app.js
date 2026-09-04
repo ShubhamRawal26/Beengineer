@@ -119,7 +119,8 @@ class BeengineerApp {
       if (!response.ok) {
         throw new Error(`HTTP ${response.status} when fetching ${path}`);
       }
-      const subjectsData = await response.json();
+      const rawJson = await response.json();
+      const subjectsData = Array.isArray(rawJson) ? rawJson : (rawJson && Array.isArray(rawJson.subjects) ? rawJson.subjects : []);
 
       if (Array.isArray(subjectsData) && subjectsData.length > 0) {
         if (window.SYLLABUS_DATA) {
@@ -383,14 +384,7 @@ class BeengineerApp {
       });
     });
 
-    // Wire "Preview New User Onboarding State" button in dashboard header
-    const previewBtn = document.getElementById('home-state-toggle-btn');
-    if (previewBtn) {
-      previewBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        this.previewNewUserOnboardingState();
-      });
-    }
+
 
     // Global search inputs
     const searchInputs = document.querySelectorAll('.global-search-input');
@@ -702,7 +696,6 @@ class BeengineerApp {
   renderHomeDashboard() {
     const state = window.appState ? window.appState.getState() : {};
     const user = state.user || {};
-    const isNewUser = state.isNewUserState || !window.appState || !window.appState.getUser();
     const isHindi = (state.language || 'en') === 'hi';
 
     const greetingEl = document.getElementById('home-greeting');
@@ -711,48 +704,20 @@ class BeengineerApp {
     const heroBadge = document.getElementById('home-hero-badge');
     const heroBtn = document.getElementById('home-hero-btn');
     const heroBtnText = document.getElementById('home-hero-btn-text');
-    const heroProgressText = document.getElementById('home-hero-progress-text');
-    const heroProgressPct = document.getElementById('home-hero-progress-pct');
-    const heroProgressBar = document.getElementById('home-hero-progress-bar');
-    const stateToggleText = document.getElementById('home-state-toggle-text');
 
     const name = user.name || 'Engineer';
 
     if (greetingEl) {
-      if (isHindi) {
-        greetingEl.textContent = isNewUser ? `Beengineer में स्वागत है, ${name}!` : `नमस्ते, ${name}!`;
-      } else {
-        greetingEl.textContent = isNewUser ? `Welcome to Beengineer, ${name}!` : `Hey, ${name}.`;
-      }
+      greetingEl.textContent = isHindi ? `नमस्ते, ${name}!` : `Hey, ${name}.`;
     }
 
-    if (stateToggleText) {
-      stateToggleText.textContent = isHindi ? 'नए विद्यार्थी का ऑनबोर्डिंग दृश्य देखें' : 'Preview New User Onboarding State';
-    }
-
-    if (isNewUser) {
-      if (heroBadge) heroBadge.textContent = isHindi ? 'त्वरित शुरुआत गाइड • ओरिएंटेशन' : 'QUICK START GUIDE • Orientation';
-      if (heroTitle) heroTitle.textContent = isHindi ? 'अपना पहला विषय शुरू करें: डेटा स्ट्रक्चर्स' : 'Start Your First Subject: Data Structures';
-      if (heroDesc) heroDesc.textContent = isHindi 
-        ? 'मॉड्यूल 01 से शुरू करें: ऐरे और मेमोरी एलोकेशन का परिचय। 15 मिनट में अपना पहला इंजीनियरिंग कॉन्सेप्ट समझें।'
-        : 'Begin with Module 01: Introduction to Arrays & Memory Allocation. 15 mins to master your first engineering concept.';
-      if (heroBtnText) heroBtnText.textContent = isHindi ? 'पढ़ना शुरू करें' : 'Start Learning';
-      if (heroBtn) heroBtn.href = '#notes?subject=cs101&unit=1&chapter=3';
-      if (heroProgressText) heroProgressText.textContent = isHindi ? '0/4 विषय शुरू हुए' : '0 of 4 Subjects Started';
-      if (heroProgressPct) heroProgressPct.textContent = '0%';
-      if (heroProgressBar) heroProgressBar.style.width = '0%';
-    } else {
-      if (heroBadge) heroBadge.textContent = isHindi ? 'अध्ययन जारी रखें • मॉड्यूल 01' : 'CONTINUE LEARNING • Module 01';
-      if (heroTitle) heroTitle.textContent = isHindi ? 'डेटा स्ट्रक्चर्स — ऐरे (Arrays)' : 'Data Structures — Arrays';
-      if (heroDesc) heroDesc.textContent = isHindi 
-        ? 'जहां आपने छोड़ा था वहीं से शुरू करें: मेमोरी कंटीगुअस एलोकेशन, इंडेक्स मैकेनिक्स और C में पॉइंटर अरिथमेटिक।'
-        : 'Pick up where you left off: Memory contiguous allocations, index mechanics, and pointer arithmetic in C.';
-      if (heroBtnText) heroBtnText.textContent = isHindi ? 'आगे बढ़ें' : 'Continue';
-      if (heroBtn) heroBtn.href = '#notes?subject=cs101&unit=1&chapter=3';
-      if (heroProgressText) heroProgressText.textContent = isHindi ? 'उपविषय 4 का 6: डायनामिक रीसाइज़िंग' : 'Subtopic 4 of 6: Dynamic Resizing';
-      if (heroProgressPct) heroProgressPct.textContent = isHindi ? '66% पूर्ण' : '66% Completed';
-      if (heroProgressBar) heroProgressBar.style.width = '66%';
-    }
+    if (heroBadge) heroBadge.textContent = isHindi ? 'इंजीनियरिंग पाठ्यक्रम • मॉड्यूल 01' : 'ENGINEERING CURRICULUM • MODULE 01';
+    if (heroTitle) heroTitle.textContent = isHindi ? 'डेटा स्ट्रक्चर्स — ऐरे (Arrays)' : 'Data Structures — Arrays';
+    if (heroDesc) heroDesc.textContent = isHindi 
+      ? 'मेमोरी कंटीगुअस एलोकेशन, इंडेक्स मैकेनिक्स और C में पॉइंटर अरिथमेटिक के साथ शुरुआत करें।'
+      : 'Master core engineering fundamentals: Contiguous memory allocation, index mechanics, and pointer arithmetic.';
+    if (heroBtnText) heroBtnText.textContent = isHindi ? 'पढ़ना शुरू करें' : 'Start Learning';
+    if (heroBtn) heroBtn.href = '#notes?subject=cs101&unit=1&chapter=3';
 
     // Render subjects grid from syllabus data
     if (window.SYLLABUS_DATA && Array.isArray(window.SYLLABUS_DATA.subjects)) {
@@ -1301,27 +1266,30 @@ class BeengineerApp {
      9. Student Profile View (Screen 16)
   ------------------------------------------------------------- */
   renderStudentProfile() {
-    const user = window.appState ? window.appState.getState().user : {};
-    const isHindi = window.appState ? (window.appState.getState().language || 'en') === 'hi' : false;
+    const state = window.appState ? window.appState.getState() : {};
+    const user = state.user || {};
+    const isHindi = (state.language || 'en') === 'hi';
     const nameInput = document.getElementById('profile-name-input');
     const branchSelect = document.getElementById('profile-branch-select');
-    const uniInput = document.getElementById('profile-university-input');
-    const cgpaInput = document.getElementById('profile-target-cgpa');
     const semContainer = document.getElementById('profile-sem-buttons');
     const saveBtn = document.getElementById('profile-save-btn');
-    const completedCountEl = document.getElementById('profile-completed-count');
+
+    // Resolve user branch
+    let currentBranch = 'cse';
+    if (user.branch) {
+      currentBranch = user.branch.toLowerCase();
+    } else {
+      const rawUser = localStorage.getItem('bengineer_user');
+      if (rawUser) {
+        try {
+          const parsed = JSON.parse(rawUser);
+          if (parsed && parsed.branch) currentBranch = parsed.branch.toLowerCase();
+        } catch (e) {}
+      }
+    }
 
     if (nameInput) nameInput.value = user.name || '';
-    if (branchSelect) branchSelect.value = (user.branch || 'CSE').toUpperCase();
-    if (uniInput) uniInput.value = user.university || 'Technical University';
-    if (cgpaInput) cgpaInput.value = user.targetCgpa || 8.5;
-
-    const completedTopics = window.appState ? (window.appState.getState().completedTopics || []) : [];
-    if (completedCountEl) {
-      completedCountEl.textContent = isHindi 
-        ? `${completedTopics.length} टॉपिक्स पूरे किए` 
-        : `${completedTopics.length} Topics Mastered`;
-    }
+    if (branchSelect) branchSelect.value = currentBranch;
 
     let selectedYear = user.year || 1;
     let selectedSem = user.semester || 1;
@@ -1370,19 +1338,24 @@ class BeengineerApp {
     updateYearButtons();
 
     if (saveBtn) {
-      saveBtn.onclick = () => {
+      saveBtn.onclick = async () => {
+        const rawBranch = branchSelect ? branchSelect.value : (user.branch || 'cse');
         const updated = {
-          name: nameInput ? nameInput.value.trim() : user.name,
-          branch: branchSelect ? branchSelect.value : user.branch,
+          name: nameInput ? nameInput.value.trim() : (user.name || 'Engineer'),
+          branch: rawBranch.toLowerCase(),
           year: `year-${selectedYear}`,
           sem: `sem-${selectedSem}`,
-          university: uniInput ? uniInput.value.trim() : user.university,
-          targetCgpa: cgpaInput ? parseFloat(cgpaInput.value) : user.targetCgpa
+          onboardedAt: user.onboardedAt || new Date().toISOString()
         };
+
         if (window.appState) {
           window.appState.saveUser(updated);
+        } else {
+          localStorage.setItem('bengineer_user', JSON.stringify(updated));
         }
-        this.fetchCurriculum(updated.branch, updated.year, updated.sem);
+
+        await this.fetchCurriculum(updated.branch, updated.year, updated.sem);
+        this.updateGlobalUI(window.appState ? window.appState.getState() : { user: updated });
         alert(isHindi ? 'विद्यार्थी प्रोफाइल सफलतापूर्वक अपडेट हो गई!' : 'Student profile successfully updated!');
       };
     }

@@ -360,7 +360,7 @@
               <p data-i18n="tagline" class="text-sm sm:text-base text-tertiary font-normal">Learn smarter. Build stronger. Eliminate backlogs with structured engineering notes.</p>
             </div>
             
-            <div class="flex flex-col sm:flex-row md:flex-col items-start sm:items-center md:items-end gap-3 shrink-0">
+            <div class="flex items-center shrink-0">
               <div class="flex items-center gap-3 bg-surface-lowest px-4 py-3 rounded-2xl shadow-sm border border-outline-variant/40">
                 <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-primary dark:text-blue-400 flex items-center justify-center shrink-0">
                   <span class="material-symbols-outlined text-[20px]">school</span>
@@ -370,43 +370,28 @@
                   <span class="text-xs sm:text-sm font-bold text-on-surface user-track-text">CSE • Year 1 • Sem 1</span>
                 </div>
               </div>
-              <button id="home-state-toggle-btn" class="text-xs text-primary font-semibold px-3 py-1.5 rounded-full bg-blue-50/70 dark:bg-blue-950/50 hover:bg-blue-100 dark:hover:bg-blue-900/50 border border-blue-200/60 dark:border-blue-800 flex items-center gap-1.5 transition-all cursor-pointer">
-                <span class="material-symbols-outlined text-[14px]">swap_horiz</span>
-                <span id="home-state-toggle-text" data-i18n="previewOnboarding">Preview New User Onboarding State</span>
-              </button>
             </div>
           </section>
 
-          <!-- 2. Continue Learning / Quick Start Hero Card -->
-          <section class="relative overflow-hidden rounded-3xl bg-surface-lowest shadow-sm hover:shadow-md transition-shadow border border-outline-variant/40 p-6 sm:p-8 lg:p-10 flex flex-col md:flex-row items-stretch justify-between gap-8">
+          <!-- 2. Core Curriculum Hero Card -->
+          <section class="relative overflow-hidden rounded-3xl bg-surface-lowest shadow-sm hover:shadow-md transition-shadow border border-outline-variant/40 p-6 sm:p-8 lg:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 sm:gap-8">
             <div class="absolute -right-24 -top-24 w-96 h-96 bg-gradient-to-br from-blue-200/40 via-purple-100/30 to-transparent dark:from-blue-900/20 dark:via-purple-900/10 rounded-full blur-3xl pointer-events-none"></div>
-            <div class="flex-1 flex flex-col justify-between gap-6 z-10">
-              <div class="flex flex-col gap-3">
-                <div class="flex items-center gap-2">
-                  <span id="home-hero-badge" class="px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200/60 dark:border-blue-900 text-xs font-bold uppercase tracking-wider text-primary dark:text-blue-400">
-                    CONTINUE LEARNING • Module 01
-                  </span>
-                </div>
-                <h2 id="home-hero-title" class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-on-surface tracking-tight leading-tight">
-                  Data Structures — Arrays
-                </h2>
-                <p id="home-hero-desc" class="text-sm sm:text-base text-on-surface-variant max-w-2xl leading-relaxed">
-                  Pick up where you left off: Memory contiguous allocations, index mechanics, and pointer arithmetic in C.
-                </p>
+            <div class="flex-1 flex flex-col gap-3 z-10">
+              <div class="flex items-center gap-2">
+                <span id="home-hero-badge" class="px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200/60 dark:border-blue-900 text-xs font-bold uppercase tracking-wider text-primary dark:text-blue-400">
+                  ENGINEERING CURRICULUM • MODULE 01
+                </span>
               </div>
-              <div class="flex flex-col gap-2.5 max-w-lg pt-2">
-                <div class="flex justify-between items-center text-xs font-semibold">
-                  <span id="home-hero-progress-text" class="text-on-surface font-medium">Subtopic 4 of 6: Dynamic Resizing</span>
-                  <span id="home-hero-progress-pct" class="text-primary dark:text-blue-400 font-bold bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded text-[11px]">66% Completed</span>
-                </div>
-                <div class="w-full h-2.5 bg-surface-container rounded-full overflow-hidden p-0.5">
-                  <div id="home-hero-progress-bar" class="h-full bg-gradient-to-r from-primary-container to-secondary rounded-full w-2/3 transition-all duration-500 shadow-sm"></div>
-                </div>
-              </div>
+              <h2 id="home-hero-title" class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-on-surface tracking-tight leading-tight">
+                Data Structures — Arrays
+              </h2>
+              <p id="home-hero-desc" class="text-sm sm:text-base text-on-surface-variant max-w-2xl leading-relaxed">
+                Master core engineering fundamentals: Contiguous memory allocation, index mechanics, and pointer arithmetic.
+              </p>
             </div>
-            <div class="flex flex-col justify-end z-10 self-start md:self-end shrink-0 pt-2 md:pt-0">
+            <div class="flex flex-col justify-end z-10 self-start md:self-center shrink-0">
               <a id="home-hero-btn" href="#notes?subject=cs101&unit=1&chapter=3" class="inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-xl bg-gradient-to-r from-primary-container to-secondary text-white font-semibold text-sm hover:opacity-95 shadow-lg shadow-blue-500/25 active:scale-95 transition-all group">
-                <span id="home-hero-btn-text" data-i18n="continueBtn">Continue</span>
+                <span id="home-hero-btn-text" data-i18n="startLearningBtn">Start Learning</span>
                 <span class="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
               </a>
             </div>
@@ -726,10 +711,10 @@
               <label data-i18n="branch" class="text-xs font-bold uppercase tracking-wider text-on-surface" for="profile-branch-select">Branch / Discipline</label>
               <div class="relative">
                 <select id="profile-branch-select" class="w-full h-11 px-4 pr-10 rounded-xl bg-surface-low border border-outline-variant/40 text-on-surface text-sm font-medium appearance-none focus:outline-none focus:bg-surface-lowest focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 transition-all cursor-pointer">
-                  <option value="CSE">Computer Science & Engineering</option>
-                  <option value="ECE">Electronics & Communication</option>
-                  <option value="MECH">Mechanical Engineering</option>
-                  <option value="CIVIL">Civil Engineering</option>
+                  <option value="cse">Computer Science & IT (CSE)</option>
+                  <option value="ee">Electrical & Electronics (EE)</option>
+                  <option value="me">Mechanical Engineering (ME)</option>
+                  <option value="ce">Civil & Structural (CE)</option>
                 </select>
                 <span class="material-symbols-outlined absolute right-3.5 top-3 text-outline pointer-events-none text-[20px]">expand_more</span>
               </div>
@@ -752,35 +737,9 @@
               <div id="profile-sem-buttons" class="grid grid-cols-2 gap-3"></div>
             </div>
 
-            <!-- University & Target CGPA -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="flex flex-col gap-2">
-                <label data-i18n="university" class="text-xs font-bold uppercase tracking-wider text-on-surface" for="profile-university-input">University / College</label>
-                <input id="profile-university-input" type="text" class="w-full h-11 px-4 rounded-xl bg-surface-low border border-outline-variant/40 text-on-surface text-sm font-medium focus:outline-none focus:bg-surface-lowest focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 transition-all" />
-              </div>
-              <div class="flex flex-col gap-2">
-                <label data-i18n="targetCgpa" class="text-xs font-bold uppercase tracking-wider text-on-surface" for="profile-target-cgpa">Target CGPA Goal</label>
-                <input id="profile-target-cgpa" type="number" step="0.1" min="0" max="10" class="w-full h-11 px-4 rounded-xl bg-surface-low border border-outline-variant/40 text-on-surface text-sm font-medium focus:outline-none focus:bg-surface-lowest focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 transition-all" />
-              </div>
-            </div>
-
-            <!-- Study Stats Box -->
-            <div class="p-4 sm:p-5 rounded-xl bg-surface-low border border-outline-variant/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-              <div class="flex items-center gap-3.5">
-                <div class="w-10 h-10 rounded-xl bg-primary-container text-white flex items-center justify-center shrink-0">
-                  <span class="material-symbols-outlined text-[20px]">school</span>
-                </div>
-                <div>
-                  <div id="profile-completed-count" class="text-sm font-bold text-on-surface">2 Topics Mastered</div>
-                  <div data-i18n="progressTracking" class="text-xs text-outline mt-0.5">Continuous Progress Tracking Active</div>
-                </div>
-              </div>
-              <span data-i18n="onTrackBadge" class="px-3 py-1 rounded-full bg-green-100 dark:bg-green-950/60 text-green-700 dark:text-green-300 text-xs font-bold">On Track (0 Backlogs)</span>
-            </div>
-
             <!-- Save Action Button -->
             <div class="pt-2 flex justify-end">
-              <button id="profile-save-btn" type="button" class="w-full sm:w-auto h-11 px-8 rounded-xl bg-primary-container text-white font-semibold text-sm hover:bg-primary transition-all shadow-md shadow-blue-500/20 flex items-center justify-center gap-2">
+              <button id="profile-save-btn" type="button" class="w-full sm:w-auto h-11 px-8 rounded-xl bg-primary-container text-white font-semibold text-sm hover:bg-primary transition-all shadow-md shadow-blue-500/20 flex items-center justify-center gap-2 cursor-pointer">
                 <span class="material-symbols-outlined text-[18px]">save</span>
                 <span data-i18n="saveChanges">Save Changes</span>
               </button>

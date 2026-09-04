@@ -7,22 +7,22 @@ const APP_STORAGE_KEY = 'beengineer_state_v1';
 const USER_STORAGE_KEY = 'bengineer_user';
 
 const DEFAULT_USER = {
-  name: 'Shubham',
-  fullName: 'Shubham Rawal',
+  name: 'Engineer',
+  fullName: 'Engineer',
   branch: 'CSE',
   branchName: 'Computer Science & Engineering',
   year: 1,
   semester: 1,
-  university: 'Technical University',
-  targetCgpa: 9.5
+  university: 'Engineering College',
+  targetCgpa: 9.0
 };
 
 const DEFAULT_STATE = {
   user: { ...DEFAULT_USER },
   onboarded: false,
-  isNewUserState: false,
-  completedTopics: ['cs101_u1_c1', 'cs101_u1_c2'],
-  bookmarkedTopics: ['cs101_u1_c3'],
+  isNewUserState: true,
+  completedTopics: [],
+  bookmarkedTopics: [],
   theme: 'light', // 'light' | 'dark' | 'system'
   language: 'en', // 'en' | 'hi'
   notificationsEnabled: true,
